@@ -71,11 +71,11 @@ export function CommunityImpactBanner({ className = '' }: { className?: string }
   return (
     <div
       data-testid="community-impact-banner"
-      className={`rounded-xl border border-border/80 bg-card px-4 py-4 sm:px-6 ${className}`}
+      className={`rounded-xl border border-border bg-card surface-paper px-4 py-4 sm:px-6 ${className}`}
     >
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div className="space-y-0.5">
-          <div className="text-[11px] font-mono font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+          <div className="text-[11px] font-mono font-semibold uppercase tracking-wider text-primary">
             Student Recovery Impact
           </div>
           <p className="text-xs text-muted-foreground">
@@ -85,7 +85,7 @@ export function CommunityImpactBanner({ className = '' }: { className?: string }
 
         <div className="flex flex-wrap items-center gap-5 sm:gap-8">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-indigo-500/25 bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 shrink-0">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-muted/40 text-primary shrink-0">
               <Users size={15} />
             </div>
             <div className="leading-tight">
@@ -96,10 +96,10 @@ export function CommunityImpactBanner({ className = '' }: { className?: string }
             </div>
           </div>
 
-          <div className="hidden sm:block h-7 w-px bg-border/80" />
+          <div className="hidden sm:block h-7 w-px bg-border" />
 
           <div className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-emerald-500/25 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 shrink-0">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-muted/40 text-emerald-600 dark:text-emerald-400 shrink-0">
               <CheckCircle2 size={15} />
             </div>
             <div className="leading-tight">

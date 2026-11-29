@@ -16,24 +16,24 @@
     <link rel="icon" type="image/png" sizes="32x32" href="/brand/icon-app-32.png" />
     <link rel="apple-touch-icon" href="/brand/icon-app-192.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
-    <meta name="theme-color" content="#fafbfe" />
+    <meta name="theme-color" content="#fafafa" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="BacklogOS" />
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500..700;1,9..144,500..600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
     <script>
       try {
         const storedTheme = localStorage.getItem('backlogos-theme') || 'light';
         const isDark = storedTheme === 'dark' || (storedTheme === 'system' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
         if (isDark) {
           document.documentElement.classList.add('dark');
-          document.documentElement.style.backgroundColor = '#10131a';
+          document.documentElement.style.backgroundColor = '#0b0c0f';
         } else {
           document.documentElement.classList.remove('dark');
-          document.documentElement.style.backgroundColor = '#fafbfe';
+          document.documentElement.style.backgroundColor = '#fafafa';
         }
       } catch (e) {}
 

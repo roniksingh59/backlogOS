@@ -10,21 +10,21 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import {
+  ArrowLeftRight,
   Check,
   Loader2,
+  LogIn,
   LogOut,
   RefreshCw,
   Database,
   HardDrive,
-  Sparkles,
-  GraduationCap,
   User as UserIcon,
   ExternalLink,
 } from 'lucide-react';
 import { Link } from 'wouter';
 import { AuthModal } from './AuthModal';
 
-export function AuthButton() {
+export function AuthButton({ iconOnly = false }: { iconOnly?: boolean } = {}) {
   const { user, loading, syncStatus, syncError, signOut, syncDataNow, updateStudentProfile } = useAuth();
   const [modalOpen, setModalOpen] = useState(false);
   const [modalTab, setModalTab] = useState<'email' | 'google'>('email');
@@ -41,9 +41,9 @@ export function AuthButton() {
 
   if (loading) {
     return (
-      <div className="flex items-center gap-1.5 px-3 py-1 text-xs text-muted-foreground">
+      <div className="flex items-center gap-1.5 px-2 py-1 text-xs text-muted-foreground">
         <Loader2 className="h-3.5 w-3.5 animate-spin" />
-        <span className="font-mono text-[11px]">Connecting...</span>
+        {!iconOnly && <span className="font-mono text-[11px]">Connecting...</span>}
       </div>
     );
   }
@@ -63,36 +63,36 @@ export function AuthButton() {
                 href="/login"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="focus-ring inline-flex items-center gap-1.5 rounded-lg border border-border bg-card px-2.5 sm:px-3 py-1.5 text-xs font-semibold text-foreground shadow-xs transition hover:bg-muted shrink-0 cursor-pointer"
+                className="focus-ring inline-flex h-7 sm:h-8 items-center gap-1 rounded-lg border border-border bg-card px-2 sm:px-3 py-1 sm:py-1.5 text-[11px] sm:text-xs font-semibold text-foreground shadow-xs transition hover:bg-muted shrink-0 whitespace-nowrap cursor-pointer"
                 title="Open Sign In in a new tab"
               >
                 <UserIcon className="h-3.5 w-3.5 text-primary shrink-0" />
                 <span>Sign In</span>
-                <ExternalLink size={11} className="text-muted-foreground opacity-70" />
+                <ExternalLink size={10} className="text-muted-foreground opacity-70 hidden sm:inline" />
               </a>
               <a
                 href="/signup"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="focus-ring hidden xs:inline-flex items-center gap-1 rounded-lg bg-sky-500 hover:bg-sky-400 text-white px-2.5 py-1.5 text-xs font-semibold shadow-xs transition shrink-0 cursor-pointer"
+                className="focus-ring hidden sm:inline-flex h-8 items-center gap-1 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground px-2.5 py-1.5 text-xs font-semibold transition shrink-0 whitespace-nowrap cursor-pointer"
                 title="Open Sign Up in a new tab"
               >
                 <span>Sign Up</span>
-                <ExternalLink size={10} className="text-white/80" />
+                <ExternalLink size={10} className="opacity-80" />
               </a>
             </>
           ) : (
             <>
               <Link
                 href="/login"
-                className="focus-ring inline-flex items-center gap-1.5 rounded-lg border border-border bg-card px-2.5 sm:px-3 py-1.5 text-xs font-semibold text-foreground shadow-xs transition hover:bg-muted shrink-0 cursor-pointer"
+                className="focus-ring inline-flex h-7 sm:h-8 items-center gap-1 rounded-lg border border-border bg-card px-2 sm:px-3 py-1 sm:py-1.5 text-[11px] sm:text-xs font-semibold text-foreground transition hover:bg-muted shrink-0 whitespace-nowrap cursor-pointer"
               >
                 <UserIcon className="h-3.5 w-3.5 text-primary shrink-0" />
                 <span>Sign In</span>
               </Link>
               <Link
                 href="/signup"
-                className="focus-ring hidden xs:inline-flex items-center gap-1 rounded-lg bg-sky-500 hover:bg-sky-400 text-white px-2.5 py-1.5 text-xs font-semibold shadow-xs transition shrink-0 cursor-pointer"
+                className="focus-ring hidden sm:inline-flex h-8 items-center gap-1 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground px-2.5 py-1.5 text-xs font-semibold transition shrink-0 whitespace-nowrap cursor-pointer"
               >
                 <span>Sign Up</span>
               </Link>
@@ -102,42 +102,73 @@ export function AuthButton() {
       ) : (
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <button
-              type="button"
-              className="focus-ring flex items-center gap-1.5 sm:gap-2 rounded-xl border border-border/80 bg-card p-1 sm:p-1.5 pr-2 sm:pr-2.5 text-xs font-medium text-foreground transition hover:border-primary/50 hover:bg-muted/60 shrink-0 cursor-pointer"
-            >
-              {user.photoURL ? (
-                <img
-                  src={user.photoURL}
-                  alt={user.displayName || 'Avatar'}
-                  className="h-5 w-5 sm:h-6 sm:w-6 rounded-full object-cover ring-1 ring-border shrink-0"
+            {iconOnly ? (
+              <button
+                type="button"
+                aria-label="Student profile menu"
+                title={user.displayName || user.email || 'Student profile'}
+                data-testid="button-profile-menu"
+                className="focus-ring relative flex h-8 w-8 items-center justify-center rounded-full border border-border bg-card transition hover:border-primary/50 hover:bg-muted/60 shrink-0 cursor-pointer"
+              >
+                {user.photoURL ? (
+                  <img
+                    src={user.photoURL}
+                    alt={user.displayName || 'Avatar'}
+                    className="h-7 w-7 rounded-full object-cover"
+                  />
+                ) : (
+                  <div className="grid h-7 w-7 place-items-center rounded-full bg-primary/15 text-xs font-bold text-primary">
+                    {(user.displayName || user.email || 'S').charAt(0).toUpperCase()}
+                  </div>
+                )}
+                <span
+                  className={`absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full ring-2 ring-card ${
+                    syncStatus === 'synced'
+                      ? 'bg-emerald-500'
+                      : syncStatus === 'syncing'
+                      ? 'bg-amber-500'
+                      : 'bg-muted-foreground/50'
+                  }`}
                 />
-              ) : (
-                <div className="grid h-5 w-5 sm:h-6 sm:w-6 place-items-center rounded-full bg-primary/20 text-[10px] font-bold text-primary shrink-0">
-                  {(user.displayName || user.email || 'S').charAt(0).toUpperCase()}
+              </button>
+            ) : (
+              <button
+                type="button"
+                className="focus-ring flex h-7 sm:h-8 items-center gap-1.5 sm:gap-2 rounded-lg border border-border bg-card px-1.5 sm:px-2 py-0.5 sm:py-1 pr-2 sm:pr-2.5 text-xs font-medium text-foreground transition hover:border-foreground/25 hover:bg-muted/50 shrink-0 whitespace-nowrap cursor-pointer"
+              >
+                {user.photoURL ? (
+                  <img
+                    src={user.photoURL}
+                    alt={user.displayName || 'Avatar'}
+                    className="h-5 w-5 sm:h-6 sm:w-6 rounded-full object-cover ring-1 ring-border shrink-0"
+                  />
+                ) : (
+                  <div className="grid h-5 w-5 sm:h-6 sm:w-6 place-items-center rounded-full bg-primary/15 text-[10px] font-bold text-primary shrink-0">
+                    {(user.displayName || user.email || 'S').charAt(0).toUpperCase()}
+                  </div>
+                )}
+                <div className="flex flex-col text-left leading-none min-w-0">
+                  <span className="max-w-[52px] sm:max-w-[100px] truncate font-semibold text-[11px] sm:text-xs">
+                    {user.displayName?.split(' ')[0] || user.email?.split('@')[0] || 'Student'}
+                  </span>
+                  <span className="text-[9px] font-mono text-muted-foreground uppercase">
+                    {gradeDisplay}
+                  </span>
                 </div>
-              )}
-              <div className="flex flex-col text-left leading-none min-w-0">
-                <span className="max-w-[70px] sm:max-w-[100px] truncate font-semibold text-[11px] sm:text-xs">
-                  {user.displayName?.split(' ')[0] || user.email?.split('@')[0] || 'Student'}
-                </span>
-                <span className="text-[9px] font-mono text-muted-foreground uppercase">
-                  {gradeDisplay}
-                </span>
-              </div>
-              <span
-                className={`h-2 w-2 rounded-full shrink-0 ${
-                  syncStatus === 'synced'
-                    ? 'bg-emerald-500 ring-2 ring-emerald-500/20'
-                    : syncStatus === 'syncing'
-                    ? 'bg-amber-500 animate-pulse'
-                    : isOffline || isGuest
-                    ? 'bg-sky-400'
-                    : 'bg-muted-foreground/40'
-                }`}
-                title={`Sync status: ${syncStatus}`}
-              />
-            </button>
+                <span
+                  className={`h-2 w-2 rounded-full shrink-0 ${
+                    syncStatus === 'synced'
+                      ? 'bg-emerald-600 dark:bg-emerald-400'
+                      : syncStatus === 'syncing'
+                      ? 'bg-amber-500'
+                      : isOffline || isGuest
+                      ? 'bg-muted-foreground/60'
+                      : 'bg-muted-foreground/40'
+                  }`}
+                  title={`Sync status: ${syncStatus}`}
+                />
+              </button>
+            )}
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-64 rounded-xl p-2 shadow-xl font-sans">
             <DropdownMenuLabel className="font-normal p-1.5">
@@ -262,7 +293,7 @@ export function AuthButton() {
                   href="/login"
                   className="flex cursor-pointer items-center gap-2 rounded-lg text-xs font-semibold text-primary"
                 >
-                  <Sparkles className="h-3.5 w-3.5" />
+                  <LogIn className="h-3.5 w-3.5" />
                   <span>Sign in to enable cross-device sync</span>
                 </Link>
               </DropdownMenuItem>
@@ -285,7 +316,7 @@ export function AuthButton() {
                   className="flex cursor-pointer items-center justify-between rounded-lg p-1.5 text-xs text-foreground hover:bg-muted transition"
                 >
                   <div className="flex items-center gap-2">
-                    <Sparkles className="h-3.5 w-3.5 text-muted-foreground" />
+                    <ArrowLeftRight className="h-3.5 w-3.5 text-muted-foreground" />
                     <span>Switch student account</span>
                   </div>
                   <ExternalLink size={11} className="text-muted-foreground opacity-70" />
@@ -296,7 +327,7 @@ export function AuthButton() {
                   className="flex cursor-pointer items-center justify-between rounded-lg p-1.5 text-xs text-foreground hover:bg-muted transition"
                 >
                   <div className="flex items-center gap-2">
-                    <Sparkles className="h-3.5 w-3.5 text-muted-foreground" />
+                    <ArrowLeftRight className="h-3.5 w-3.5 text-muted-foreground" />
                     <span>Switch student account</span>
                   </div>
                 </Link>

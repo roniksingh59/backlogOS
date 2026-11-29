@@ -271,14 +271,14 @@ export function Plans() {
   };
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8 space-y-6 animate-page-enter">
+    <div className="mx-auto max-w-6xl px-3 py-3.5 sm:px-6 sm:py-8 space-y-4 sm:space-y-6 animate-page-enter">
       {/* Command Header */}
-      <div className="rounded-xl border border-border bg-card p-5 sm:p-6 shadow-xs space-y-5">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-border/80 pb-4">
+      <div className="uxcel-card p-3.5 sm:p-6 space-y-3.5 sm:space-y-5">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4 border-b border-border/80 pb-3 sm:pb-4">
           <div>
-            <div className="flex items-center gap-2 text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
-              <Layers size={13} className="text-sky-500" />
-              <span>BacklogOS · Multi-Plan Workspace</span>
+            <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
+              <Layers size={14} className="text-primary" />
+              <span>Multi-Plan Workspace</span>
               {user && !user.isGuest && (
                 <>
                   <span>·</span>
@@ -287,7 +287,7 @@ export function Plans() {
                       syncStatus === 'synced'
                         ? 'text-emerald-600 dark:text-emerald-400'
                         : syncStatus === 'syncing'
-                        ? 'text-sky-500'
+                        ? 'text-primary'
                         : 'text-amber-500'
                     }`}
                   >
@@ -300,31 +300,31 @@ export function Plans() {
                 </>
               )}
             </div>
-            <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-foreground mt-1">
+            <h1 className="text-[clamp(1.25rem,5vw,1.875rem)] font-extrabold tracking-tight text-foreground mt-1">
               Your Study Plans Hub
             </h1>
-            <p className="text-xs sm:text-sm text-muted-foreground mt-1 max-w-2xl">
+            <p className="text-xs sm:text-sm text-muted-foreground mt-1 max-w-2xl leading-relaxed line-clamp-2 sm:line-clamp-none">
               View every recovery plan you have built, compare progress across schedules, rename or duplicate roadmaps, and switch active focus anytime.
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 font-mono text-xs shrink-0">
+          <div className="flex flex-wrap items-center gap-2 text-xs shrink-0">
             {user && !user.isGuest && (
               <button
                 type="button"
                 onClick={handleSyncCloud}
                 disabled={isSyncing}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-muted/30 hover:bg-muted px-3 py-2 text-xs font-semibold text-foreground transition disabled:opacity-50 cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-background hover:bg-muted px-3.5 py-2 text-xs font-semibold text-foreground transition disabled:opacity-50 cursor-pointer"
                 data-testid="button-plans-sync-cloud"
               >
-                <RefreshCw size={13} className={isSyncing ? 'animate-spin text-sky-500' : 'text-sky-500'} />
+                <RefreshCw size={13} className={isSyncing ? 'animate-spin text-primary' : 'text-primary'} />
                 <span>{isSyncing ? 'Syncing...' : 'Sync Cloud'}</span>
               </button>
             )}
 
             <Link
               href="/onboarding?reset=true"
-              className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2 text-xs font-bold shadow-xs transition"
+              className="uxcel-cta inline-flex items-center gap-1.5 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground px-4 py-2 text-xs font-semibold transition"
               data-testid="link-plans-create-new"
             >
               <Plus size={14} />
@@ -334,54 +334,54 @@ export function Plans() {
         </div>
 
         {/* Summary Metrics Strip */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 text-xs font-mono">
-          <div className="rounded-lg border border-sky-500/20 bg-sky-500/5 p-3.5">
-            <span className="text-[10px] uppercase tracking-wider text-sky-700 dark:text-sky-300 font-semibold block">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3 text-xs">
+          <div className="rounded-xl border border-border bg-background p-2.5 sm:p-4">
+            <span className="text-[11px] sm:text-xs font-semibold text-primary block truncate">
               Saved Plans
             </span>
             <span
-              className="mt-1 block text-2xl font-bold text-foreground tabular-nums"
+              className="mt-0.5 sm:mt-1 block text-lg sm:text-2xl font-extrabold text-foreground tabular-nums"
               data-testid="text-plans-total-count"
             >
               {overviewStats.totalPlans}
             </span>
-            <span className="text-[10px] text-muted-foreground">
-              Stored locally & synced
+            <span className="text-[10px] sm:text-[11px] text-muted-foreground truncate block">
+              Stored locally &amp; synced
             </span>
           </div>
 
-          <div className="rounded-lg border border-emerald-500/20 bg-emerald-500/5 p-3.5">
-            <span className="text-[10px] uppercase tracking-wider text-emerald-700 dark:text-emerald-300 font-semibold block">
+          <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/[0.04] p-2.5 sm:p-4">
+            <span className="text-[11px] sm:text-xs font-semibold text-emerald-700 dark:text-emerald-300 block truncate">
               Active Plan Progress
             </span>
-            <span className="mt-1 block text-2xl font-bold text-foreground tabular-nums">
+            <span className="mt-0.5 sm:mt-1 block text-lg sm:text-2xl font-extrabold text-foreground tabular-nums">
               {overviewStats.activePercent}%
             </span>
-            <span className="text-[10px] text-muted-foreground truncate block">
+            <span className="text-[10px] sm:text-[11px] text-muted-foreground truncate block">
               {currentActivePlan ? currentActivePlan.name || buildDefaultPlanName(currentActivePlan) : 'No active plan'}
             </span>
           </div>
 
-          <div className="rounded-lg border border-indigo-500/20 bg-indigo-500/5 p-3.5">
-            <span className="text-[10px] uppercase tracking-wider text-indigo-700 dark:text-indigo-300 font-semibold block">
+          <div className="rounded-xl border border-primary/20 bg-primary/[0.04] p-2.5 sm:p-4">
+            <span className="text-[11px] sm:text-xs font-semibold text-primary block truncate">
               Queued Chapters
             </span>
-            <span className="mt-1 block text-2xl font-bold text-foreground tabular-nums">
+            <span className="mt-0.5 sm:mt-1 block text-lg sm:text-2xl font-extrabold text-foreground tabular-nums">
               {overviewStats.uniqueChaptersCount}
             </span>
-            <span className="text-[10px] text-muted-foreground">
+            <span className="text-[10px] sm:text-[11px] text-muted-foreground truncate block">
               Across all saved plans
             </span>
           </div>
 
-          <div className="rounded-lg border border-amber-500/20 bg-amber-500/5 p-3.5">
-            <span className="text-[10px] uppercase tracking-wider text-amber-700 dark:text-amber-300 font-semibold block">
+          <div className="rounded-xl border border-amber-500/20 bg-amber-500/[0.04] p-2.5 sm:p-4">
+            <span className="text-[11px] sm:text-xs font-semibold text-amber-700 dark:text-amber-300 block truncate">
               Route Blocks Cleared
             </span>
-            <span className="mt-1 block text-2xl font-bold text-foreground tabular-nums">
+            <span className="mt-0.5 sm:mt-1 block text-lg sm:text-2xl font-extrabold text-foreground tabular-nums">
               {overviewStats.totalCompletedTasks}
             </span>
-            <span className="text-[10px] text-muted-foreground tabular-nums">
+            <span className="text-[10px] sm:text-[11px] text-muted-foreground tabular-nums truncate block">
               Of {overviewStats.totalPlannedTasks} scheduled blocks
             </span>
           </div>
@@ -389,7 +389,7 @@ export function Plans() {
 
         {statusBanner && (
           <div
-            className={`rounded-lg border px-3.5 py-2 text-xs font-mono flex items-center gap-2 ${
+            className={`rounded-xl border px-3.5 py-2.5 text-xs font-medium flex items-center gap-2 ${
               statusBanner.type === 'error'
                 ? 'border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-300'
                 : 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
@@ -435,14 +435,14 @@ export function Plans() {
       {/* Empty State */}
       {plans.length === 0 ? (
         <div
-          className="rounded-2xl border border-dashed border-border bg-card p-10 text-center space-y-4"
+          className="uxcel-card border-dashed p-10 text-center space-y-4"
           data-testid="empty-plans-state"
         >
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl border border-sky-500/30 bg-sky-500/10 text-sky-500">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl border border-primary/25 bg-primary/10 text-primary">
             <History size={22} />
           </div>
           <div className="space-y-1.5">
-            <h2 className="font-display text-xl font-bold text-foreground">
+            <h2 className="text-xl font-bold text-foreground">
               You haven&apos;t created a study plan yet
             </h2>
             <p className="mx-auto max-w-md text-sm text-muted-foreground">
@@ -451,7 +451,7 @@ export function Plans() {
           </div>
           <Link
             href="/onboarding?reset=true"
-            className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-600 px-5 py-2.5 text-xs font-mono font-bold text-white shadow-sm hover:opacity-95 transition"
+            className="uxcel-cta inline-flex items-center gap-2 rounded-xl bg-primary hover:bg-primary/90 px-5 py-2.5 text-xs font-semibold text-primary-foreground transition"
           >
             <Sparkles size={14} />
             <span>Build Your First Study Plan</span>
@@ -463,35 +463,36 @@ export function Plans() {
           {/* Active Plan Spotlight */}
           {currentActivePlan && (
             <section
-              className="rounded-xl border border-sky-500/35 bg-gradient-to-br from-sky-500/[0.07] via-card to-emerald-500/[0.06] p-5 sm:p-6 shadow-xs space-y-4"
+              className="uxcel-card border-primary/30 bg-gradient-to-br from-primary/[0.06] via-card to-emerald-500/[0.04] p-3.5 sm:p-6 space-y-3 sm:space-y-4"
               data-testid="card-active-plan-spotlight"
             >
-              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-                <div className="space-y-1.5 min-w-0">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <span className="inline-flex items-center gap-1 rounded bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 text-[10px] font-mono font-bold text-emerald-600 dark:text-emerald-400">
-                      <CheckCircle2 size={11} />
-                      CURRENTLY ACTIVE PLAN
+              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-4">
+                <div className="space-y-1 sm:space-y-1.5 min-w-0">
+                  <div className="flex items-center gap-2 flex-wrap text-xs">
+                    <span className="inline-flex items-center gap-1 font-bold text-emerald-600 dark:text-emerald-400">
+                      <CheckCircle2 size={13} />
+                      <span>Active Plan</span>
                     </span>
-                    <span className="text-[11px] font-mono text-muted-foreground">
+                    <span className="text-muted-foreground">·</span>
+                    <span className="text-muted-foreground">
                       {currentActivePlan.board || 'CBSE'} · {currentActivePlan.planDuration || currentActivePlan.days?.length || 7}-Day Schedule
                     </span>
                   </div>
-                  <h2 className="font-display text-xl sm:text-2xl font-bold text-foreground truncate">
+                  <h2 className="text-lg sm:text-2xl font-bold text-foreground break-words sm:truncate">
                     {currentActivePlan.name || buildDefaultPlanName(currentActivePlan)}
                   </h2>
                   <p className="text-xs text-muted-foreground">
                     Subjects: <span className="text-foreground font-medium">{(currentActivePlan.subjects || []).join(', ')}</span>
-                    {' · '}Pace: <span className="text-foreground font-medium">{Math.round(((currentActivePlan.minutesPerDay || 180) / 60) * 10) / 10}h/day</span>
+                    {' · '}Pace: <span className="text-foreground font-medium tabular-nums">{Math.round(((currentActivePlan.minutesPerDay || 180) / 60) * 10) / 10}h/day</span>
                     {currentActivePlan.examDate ? ` · Target: ${currentActivePlan.examDate}` : ''}
                   </p>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2 font-mono text-xs shrink-0">
+                <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar sm:flex-wrap text-xs shrink-0 pb-0.5 sm:pb-0">
                   <button
                     type="button"
                     onClick={() => setLocation('/roadmap')}
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white px-3.5 py-2 font-bold transition cursor-pointer whitespace-nowrap"
+                    className="uxcel-cta inline-flex items-center gap-1.5 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground px-3.5 py-2 font-semibold transition cursor-pointer whitespace-nowrap"
                     data-testid="button-spotlight-recovery-route"
                   >
                     <Compass size={13} />
@@ -500,7 +501,7 @@ export function Plans() {
                   <button
                     type="button"
                     onClick={() => setLocation('/dashboard')}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/35 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/20 px-3.5 py-2 font-semibold transition cursor-pointer whitespace-nowrap"
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/15 px-3.5 py-2 font-semibold transition cursor-pointer whitespace-nowrap"
                   >
                     <ArrowRight size={13} />
                     <span>Dashboard</span>
@@ -508,7 +509,7 @@ export function Plans() {
                   <button
                     type="button"
                     onClick={() => setLocation('/study')}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-500/35 bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-500/20 px-3.5 py-2 font-semibold transition cursor-pointer whitespace-nowrap"
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-primary/25 bg-primary/10 text-primary hover:bg-primary/15 px-3.5 py-2 font-semibold transition cursor-pointer whitespace-nowrap"
                   >
                     <Play size={13} />
                     <span>Learn &amp; Test</span>
@@ -518,7 +519,7 @@ export function Plans() {
                       type="button"
                       disabled={busyId === 'rebalance'}
                       onClick={() => void handleRebalanceMissed()}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-300 hover:bg-amber-500/20 px-3.5 py-2 font-semibold transition cursor-pointer disabled:opacity-50 whitespace-nowrap"
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-amber-500/35 bg-amber-500/10 text-amber-700 dark:text-amber-300 hover:bg-amber-500/15 px-3.5 py-2 font-semibold transition cursor-pointer disabled:opacity-50 whitespace-nowrap"
                       data-testid="button-plans-rebalance-missed"
                     >
                       <RotateCcw size={13} />
@@ -530,23 +531,23 @@ export function Plans() {
 
               {overviewStats.activeSummary && (
                 <div className="space-y-2 pt-1">
-                  <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono tabular-nums">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs tabular-nums">
                     <span className="text-muted-foreground">
                       Studied Objectives: <strong className="text-foreground">{analytics.completedObjectivesCount}/{analytics.totalObjectivesCount}</strong>
                       {' · '}Verified Understanding: <strong className="text-emerald-600 dark:text-emerald-400">{analytics.verifiedObjectivesCount}/{analytics.totalObjectivesCount}</strong>
                     </span>
-                    <span className="font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">
+                    <span className="font-bold text-primary tabular-nums">
                       {overviewStats.activePercent}% route cleared · {analytics.conceptMasteryPercent}% mastery
                     </span>
                   </div>
                   <div className="h-2.5 w-full overflow-hidden rounded-full bg-muted/80">
                     <div
-                      className="h-full rounded-full bg-gradient-to-r from-sky-500 to-emerald-500 transition-all duration-500"
+                      className="h-full rounded-full bg-primary transition-all duration-500"
                       style={{ width: `${overviewStats.activePercent}%` }}
                     />
                   </div>
                   {activeNormalizedPlan?.prerequisiteWarnings && activeNormalizedPlan.prerequisiteWarnings.length > 0 && (
-                    <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-[11px] text-amber-800 dark:text-amber-200 flex items-start gap-2">
+                    <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-3.5 py-2 text-xs text-amber-800 dark:text-amber-200 flex items-start gap-2">
                       <AlertTriangle size={13} className="shrink-0 mt-0.5 text-amber-500" />
                       <span>
                         <strong>Prerequisite Awareness:</strong> {activeNormalizedPlan.prerequisiteWarnings[0]}
@@ -561,18 +562,18 @@ export function Plans() {
           {/* Filter & Search Bar */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="relative flex-1 max-w-md">
-              <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+              <Search size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search plans by name, subject, or goal..."
-                className="w-full rounded-lg border border-border bg-card pl-9 pr-3 py-2 text-xs font-sans text-foreground placeholder:text-muted-foreground focus:outline-hidden focus:border-sky-500"
+                className="w-full rounded-xl border border-border bg-card pl-9 pr-3 py-2 text-xs font-sans text-foreground placeholder:text-muted-foreground focus:outline-hidden focus:border-primary"
                 data-testid="input-plans-search"
               />
             </div>
 
-            <div className="flex items-center gap-1.5 font-mono text-xs overflow-x-auto">
+            <div className="flex items-center gap-1.5 text-xs overflow-x-auto no-scrollbar pb-0.5">
               {(
                 [
                   { id: 'all', label: `All (${plans.length})` },
@@ -585,9 +586,9 @@ export function Plans() {
                   key={tab.id}
                   type="button"
                   onClick={() => setFilterMode(tab.id)}
-                  className={`rounded-lg border px-3 py-1.5 font-medium transition cursor-pointer shrink-0 ${
+                  className={`rounded-xl border px-2.5 py-1 sm:px-3 sm:py-1.5 font-semibold transition cursor-pointer shrink-0 ${
                     filterMode === tab.id
-                      ? 'border-sky-500/40 bg-sky-500/12 text-sky-700 dark:text-sky-300 font-bold'
+                      ? 'border-primary bg-primary text-primary-foreground shadow-xs'
                       : 'border-border bg-card text-muted-foreground hover:text-foreground'
                   }`}
                 >
@@ -599,11 +600,11 @@ export function Plans() {
 
           {/* Plans Grid */}
           {filteredPlans.length === 0 ? (
-            <div className="rounded-xl border border-border bg-card p-8 text-center text-sm text-muted-foreground">
+            <div className="uxcel-card p-6 sm:p-8 text-center text-sm text-muted-foreground">
               No saved plans match your current search or filter.
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
               {filteredPlans.map((p, idx) => {
                 const planId = p.id || `plan-${idx}`;
                 const isCurrent = Boolean(p.isActive || (currentActivePlan?.id && currentActivePlan.id === p.id));
@@ -632,10 +633,10 @@ export function Plans() {
                   <article
                     key={planId}
                     data-testid={`plan-card-${idx}`}
-                    className={`rounded-xl border bg-card p-5 flex flex-col justify-between gap-4 transition ${
+                    className={`uxcel-card p-3.5 sm:p-5 flex flex-col justify-between gap-3 sm:gap-4 transition ${
                       isCurrent
-                        ? 'border-sky-500/50 shadow-sm ring-1 ring-sky-500/20'
-                        : 'border-border hover:border-border/90'
+                        ? 'border-primary/50 ring-1 ring-primary/15'
+                        : 'hover:border-border/90'
                     }`}
                   >
                     <div className="space-y-3">
@@ -653,14 +654,14 @@ export function Plans() {
                                   if (e.key === 'Escape') setEditingId(null);
                                 }}
                                 autoFocus
-                                className="h-8 w-full rounded-lg border border-sky-500/50 bg-background px-2.5 text-sm font-semibold text-foreground focus:outline-hidden"
+                                className="h-8 w-full rounded-xl border border-primary/50 bg-background px-2.5 text-sm font-semibold text-foreground focus:outline-hidden"
                                 placeholder="Enter plan name"
                                 data-testid={`input-rename-plan-${idx}`}
                               />
                               <button
                                 type="button"
                                 onClick={() => void commitRename(planId)}
-                                className="rounded-lg bg-emerald-500/15 border border-emerald-500/30 p-1.5 text-emerald-500 hover:bg-emerald-500/25 cursor-pointer"
+                                className="rounded-xl bg-emerald-500/15 border border-emerald-500/30 p-1.5 text-emerald-500 hover:bg-emerald-500/25 cursor-pointer"
                                 title="Save name"
                               >
                                 <Check size={14} />
@@ -668,19 +669,19 @@ export function Plans() {
                             </div>
                           ) : (
                             <div className="flex items-center gap-2 flex-wrap">
-                              <h3 className="font-display text-lg font-bold text-foreground truncate">
+                              <h3 className="text-lg font-bold text-foreground truncate">
                                 {displayName}
                               </h3>
                               {isCurrent && (
-                                <span className="inline-flex items-center gap-1 rounded bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 text-[10px] font-mono font-bold text-emerald-600 dark:text-emerald-400">
-                                  <CheckCircle2 size={10} />
-                                  ACTIVE
+                                <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-600 dark:text-emerald-400">
+                                  <CheckCircle2 size={12} />
+                                  <span>Active</span>
                                 </span>
                               )}
                               <button
                                 type="button"
                                 onClick={() => startRename(p)}
-                                className="rounded p-1 text-muted-foreground hover:bg-muted hover:text-foreground transition cursor-pointer"
+                                className="rounded-lg p-1 text-muted-foreground hover:bg-muted hover:text-foreground transition cursor-pointer"
                                 title="Rename plan"
                                 data-testid={`button-rename-plan-${idx}`}
                               >
@@ -688,24 +689,24 @@ export function Plans() {
                               </button>
                             </div>
                           )}
-                          <p className="text-[11px] text-muted-foreground mt-0.5 truncate">
+                          <p className="text-xs text-muted-foreground mt-0.5 truncate">
                             {p.goal || 'CBSE Backlog Recovery'}
                           </p>
                         </div>
 
-                        <span className="text-[10px] font-mono text-muted-foreground shrink-0">
+                        <span className="text-xs text-muted-foreground shrink-0">
                           {createdLabel}
                         </span>
                       </div>
 
                       {/* Metadata Row */}
-                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-mono text-muted-foreground">
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground tabular-nums">
                         <span className="inline-flex items-center gap-1">
-                          <CalendarDays size={12} className="text-sky-500" />
+                          <CalendarDays size={12} className="text-primary" />
                           {durationDays}-Day
                         </span>
                         <span className="inline-flex items-center gap-1">
-                          <BookOpen size={12} className="text-indigo-500" />
+                          <BookOpen size={12} className="text-primary" />
                           {chapterCount} Chapters
                         </span>
                         <span className="inline-flex items-center gap-1">
@@ -719,25 +720,18 @@ export function Plans() {
 
                       {/* Subjects List */}
                       {Array.isArray(p.subjects) && p.subjects.length > 0 && (
-                        <div className="flex flex-wrap gap-1.5">
-                          {p.subjects.map((sub) => (
-                            <span
-                              key={sub}
-                              className="rounded border border-border/80 bg-muted/30 px-2 py-0.5 text-[10px] font-mono text-foreground/90"
-                            >
-                              {sub}
-                            </span>
-                          ))}
+                        <div className="text-xs text-muted-foreground">
+                          {p.subjects.join(' · ')}
                         </div>
                       )}
 
                       {/* Progress Bar */}
-                      <div className="space-y-1 pt-1">
-                        <div className="flex items-center justify-between text-[11px] font-mono">
+                      <div className="space-y-1.5 pt-1">
+                        <div className="flex items-center justify-between text-xs tabular-nums">
                           <span className="text-muted-foreground">
                             {summary.completedTaskCount}/{summary.totalTaskCount} blocks completed
                           </span>
-                          <span className="font-bold text-foreground tabular-nums">
+                          <span className="font-bold text-foreground">
                             {pct}% cleared
                           </span>
                         </div>
@@ -746,9 +740,7 @@ export function Plans() {
                             className={`h-full rounded-full transition-all duration-500 ${
                               pct === 100
                                 ? 'bg-emerald-500'
-                                : isCurrent
-                                ? 'bg-sky-500'
-                                : 'bg-indigo-500/80'
+                                : 'bg-primary'
                             }`}
                             style={{ width: `${pct}%` }}
                           />
@@ -757,8 +749,8 @@ export function Plans() {
 
                       {/* Expandable Schedule Preview */}
                       {isExpanded && Array.isArray(p.days) && p.days.length > 0 && (
-                        <div className="rounded-lg border border-border/80 bg-muted/20 p-3 space-y-2 max-h-56 overflow-y-auto">
-                          <span className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground font-bold block">
+                        <div className="rounded-xl border border-border/80 bg-muted/20 p-3 space-y-2 max-h-56 overflow-y-auto">
+                          <span className="text-xs font-semibold text-muted-foreground block">
                             Schedule Preview ({p.days.length} Days)
                           </span>
                           {p.days.map((day) => {
@@ -775,14 +767,14 @@ export function Plans() {
                                 className="flex items-center justify-between gap-2 border-b border-border/40 last:border-0 pb-1.5 last:pb-0 text-xs"
                               >
                                 <div className="min-w-0">
-                                  <span className="font-mono text-[10px] font-bold text-sky-600 dark:text-sky-400 mr-1.5">
+                                  <span className="text-xs font-bold text-primary mr-1.5 tabular-nums">
                                     D{day.day}
                                   </span>
                                   <span className="font-medium text-foreground truncate">
                                     {ch?.title || day.theme}
                                   </span>
                                 </div>
-                                <span className="font-mono text-[10px] text-muted-foreground shrink-0 tabular-nums">
+                                <span className="text-xs text-muted-foreground shrink-0 tabular-nums">
                                   {doneCount}/{tasks.length} · {dayMins}m
                                 </span>
                               </div>
@@ -798,7 +790,7 @@ export function Plans() {
                         <button
                           type="button"
                           onClick={() => setExpandedPlanId(isExpanded ? null : planId)}
-                          className="inline-flex items-center gap-1 rounded-lg border border-border bg-muted/30 hover:bg-muted px-2.5 py-1.5 text-[11px] font-mono font-medium text-foreground transition cursor-pointer"
+                          className="inline-flex items-center gap-1 rounded-xl border border-border bg-background hover:bg-muted px-3 py-1.5 text-xs font-medium text-foreground transition cursor-pointer"
                           data-testid={`button-preview-plan-${idx}`}
                         >
                           {isExpanded ? <EyeOff size={12} /> : <Eye size={12} />}
@@ -809,7 +801,7 @@ export function Plans() {
                           type="button"
                           disabled={isBusy}
                           onClick={() => void handleDuplicate(p)}
-                          className="inline-flex items-center gap-1 rounded-lg border border-border bg-muted/30 hover:bg-muted px-2.5 py-1.5 text-[11px] font-mono font-medium text-foreground transition disabled:opacity-50 cursor-pointer"
+                          className="inline-flex items-center gap-1 rounded-xl border border-border bg-background hover:bg-muted px-3 py-1.5 text-xs font-medium text-foreground transition disabled:opacity-50 cursor-pointer"
                           title="Duplicate this plan"
                           data-testid={`button-duplicate-plan-${idx}`}
                         >
@@ -825,7 +817,7 @@ export function Plans() {
                               type="button"
                               disabled={isBusy}
                               onClick={() => void handleDeleteConfirm(p)}
-                              className="rounded-lg bg-rose-600 hover:bg-rose-500 px-2.5 py-1.5 text-[11px] font-mono font-bold text-white transition disabled:opacity-50 cursor-pointer"
+                              className="rounded-xl bg-rose-600 hover:bg-rose-500 px-3 py-1.5 text-xs font-semibold text-white transition disabled:opacity-50 cursor-pointer"
                               data-testid={`confirm-delete-plan-card-${idx}`}
                             >
                               {isBusy ? 'Deleting...' : 'Confirm Delete'}
@@ -834,7 +826,7 @@ export function Plans() {
                               type="button"
                               disabled={isBusy}
                               onClick={() => setPendingDeleteId(null)}
-                              className="rounded-lg border border-border bg-card hover:bg-muted px-2.5 py-1.5 text-[11px] font-mono text-foreground transition cursor-pointer"
+                              className="rounded-xl border border-border bg-card hover:bg-muted px-3 py-1.5 text-xs font-medium text-foreground transition cursor-pointer"
                             >
                               Cancel
                             </button>
@@ -846,7 +838,7 @@ export function Plans() {
                                 type="button"
                                 disabled={isBusy}
                                 onClick={() => void handleActivate(p)}
-                                className="rounded-lg bg-indigo-600 hover:bg-indigo-500 px-3 py-1.5 text-xs font-mono font-bold text-white transition active:scale-95 disabled:opacity-50 cursor-pointer"
+                                className="uxcel-cta rounded-xl bg-primary hover:bg-primary/90 px-3.5 py-1.5 text-xs font-semibold text-primary-foreground transition active:scale-95 disabled:opacity-50 cursor-pointer"
                                 data-testid={`button-activate-plan-${idx}`}
                               >
                                 {isBusy ? 'Switching...' : 'Set Active'}
@@ -854,7 +846,7 @@ export function Plans() {
                             ) : (
                               <Link
                                 href="/roadmap"
-                                className="rounded-lg border border-emerald-500/35 bg-emerald-500/10 hover:bg-emerald-500/20 px-3 py-1.5 text-xs font-mono font-bold text-emerald-700 dark:text-emerald-300 transition"
+                                className="rounded-xl border border-emerald-500/35 bg-emerald-500/10 hover:bg-emerald-500/15 px-3 py-1.5 text-xs font-semibold text-emerald-700 dark:text-emerald-300 transition"
                               >
                                 Open Route →
                               </Link>
@@ -863,7 +855,7 @@ export function Plans() {
                               type="button"
                               disabled={isBusy}
                               onClick={() => setPendingDeleteId(planId)}
-                              className="rounded-lg border border-rose-500/25 bg-rose-500/10 hover:bg-rose-500/20 p-1.5 text-rose-500 transition disabled:opacity-50 cursor-pointer"
+                              className="rounded-xl border border-rose-500/25 bg-rose-500/10 hover:bg-rose-500/20 p-1.5 text-rose-500 transition disabled:opacity-50 cursor-pointer"
                               title="Delete plan"
                               data-testid={`button-delete-plan-card-${idx}`}
                             >

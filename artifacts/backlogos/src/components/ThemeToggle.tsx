@@ -30,10 +30,10 @@ export function ThemeToggle() {
 
       if (isDark) {
         root.classList.add('dark');
-        root.style.backgroundColor = '#10131a';
+        root.style.backgroundColor = '#0b0c0f';
       } else {
         root.classList.remove('dark');
-        root.style.backgroundColor = '#fafbfe';
+        root.style.backgroundColor = '#fafafa';
       }
     };
 
@@ -81,7 +81,7 @@ export function ThemeToggle() {
         type="button"
         onClick={() => setIsOpen((prev) => !prev)}
         aria-label="Select color theme (Light, Dark, System)"
-        className="focus-ring flex h-8 w-8 items-center justify-center rounded-md border border-border/80 bg-background text-muted-foreground transition hover:border-foreground/30 hover:bg-muted hover:text-foreground"
+        className="focus-ring flex h-7 w-7 sm:h-8 sm:w-8 items-center justify-center rounded-lg border border-border/80 bg-background text-muted-foreground transition hover:border-foreground/30 hover:bg-muted hover:text-foreground shrink-0"
         title={`Theme: ${theme.charAt(0).toUpperCase() + theme.slice(1)} (Click to switch)`}
         data-testid="button-theme-toggle"
       >

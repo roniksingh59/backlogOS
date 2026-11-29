@@ -46,28 +46,28 @@ type StudyTab = 'learn' | 'videos' | 'subtopics' | 'ai_guide' | 'verify';
 
 function EmptyStudy() {
   return (
-    <div className="mx-auto max-w-2xl px-4 py-20 text-center sm:px-6 sm:py-28 font-sans">
+    <div className="mx-auto max-w-2xl px-3 py-10 text-center sm:px-6 sm:py-28 font-sans">
       <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-card p-1.5 shadow-xs">
         <img src="/brand/mark-transparent.svg" alt="BacklogOS" className="h-full w-full object-contain" />
       </div>
-      <p className="mt-4 text-xs font-mono uppercase tracking-widest text-muted-foreground">Study Room</p>
-      <h1 className="font-display mt-2 text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
+      <p className="mt-4 text-xs font-semibold text-primary">Study Room</p>
+      <h1 className="mt-2 text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground">
         Give your study plan a focused space.
       </h1>
       <p className="mx-auto mt-3 max-w-md text-sm text-muted-foreground leading-relaxed">
         Select a chapter from your backlog or generate a recovery plan to unlock chapter explainers, curated video lectures, interactive mind maps, and the focus timer.
       </p>
-      <div className="mt-6 flex justify-center gap-3 font-mono text-xs">
+      <div className="mt-6 flex justify-center gap-3 text-xs">
         <Link
           href="/dashboard"
-          className="focus-ring inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2.5 font-bold text-white hover:bg-indigo-500 transition shadow-xs"
+          className="uxcel-cta focus-ring inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2.5 font-semibold text-primary-foreground hover:bg-primary/90 transition"
           data-testid="link-study-open-dashboard"
         >
           Open Dashboard
         </Link>
         <Link
           href="/onboarding?reset=true"
-          className="focus-ring inline-flex items-center gap-2 rounded-lg border border-border bg-card px-4 py-2.5 font-medium text-foreground hover:bg-muted transition"
+          className="focus-ring inline-flex items-center gap-2 rounded-xl border border-border bg-card px-4 py-2.5 font-semibold text-foreground hover:bg-muted transition"
           data-testid="link-study-create-plan"
         >
           Build New Plan
@@ -156,21 +156,21 @@ function FocusTimer({
   ];
 
   return (
-    <section className="border border-border bg-card p-5 text-foreground" data-testid="card-focus-timer">
-      <div className="flex items-center justify-between gap-3 border-b border-border pb-3">
+    <section className="uxcel-card p-3.5 sm:p-5 text-foreground" data-testid="card-focus-timer">
+      <div className="flex items-center justify-between gap-3 border-b border-border pb-2.5 sm:pb-3">
         <div>
-          <span className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground block">
+          <span className="text-xs font-semibold text-primary block">
             Focus Block Engine
           </span>
-          <h3 className="font-display text-base font-bold text-foreground mt-0.5">
+          <h3 className="text-sm sm:text-base font-bold text-foreground mt-0.5">
             Backlog-Linked Timer
           </h3>
         </div>
-        <Clock3 size={18} className="text-muted-foreground" />
+        <Clock3 size={17} className="text-primary" />
       </div>
 
       {/* Task & Chapter Selector */}
-      <div className="mt-3.5 space-y-2 border border-border bg-muted/20 p-2.5 text-xs font-mono">
+      <div className="mt-2.5 sm:mt-3.5 space-y-2 border border-border bg-muted/20 p-2 sm:p-2.5 text-xs font-mono">
         {/* Subject & Chapter */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
           <div>
@@ -247,12 +247,12 @@ function FocusTimer({
         </div>
       </div>
 
-      <div className="relative my-5 flex items-center justify-center">
+      <div className="relative my-3 sm:my-5 flex items-center justify-center">
         {running && (
-          <div className="absolute h-24 w-40 rounded-full border border-sky-400/40 bg-sky-500/5 animate-ring-pulse pointer-events-none" />
+          <div className="absolute h-20 w-36 sm:h-24 sm:w-40 rounded-full border border-sky-400/40 bg-sky-500/5 animate-ring-pulse pointer-events-none" />
         )}
         <p
-          className={`font-mono text-5xl font-bold tracking-tight transition-all duration-300 ${
+          className={`font-mono text-3xl sm:text-5xl font-bold tracking-tight transition-all duration-300 ${
             running ? 'scale-105 text-foreground drop-shadow-sm' : 'text-foreground'
           }`}
           data-testid="text-timer"
@@ -261,15 +261,15 @@ function FocusTimer({
         </p>
       </div>
 
-      <div className="mt-4 flex justify-center gap-1.5 font-mono text-xs">
+      <div className="mt-3 sm:mt-4 flex justify-center gap-1.5 text-xs">
         {[15, 25, 45, 60].map((value) => (
           <button
             type="button"
             key={value}
             onClick={() => setTimer(value)}
-            className={`rounded border px-2.5 py-0.5 text-xs transition btn-press ${
+            className={`rounded-lg border px-2.5 py-1 text-xs font-semibold tabular-nums transition btn-press cursor-pointer ${
               duration === value
-                ? 'bg-foreground text-background border-foreground font-bold shadow-2xs'
+                ? 'bg-primary text-primary-foreground border-primary shadow-xs'
                 : 'border-border bg-card text-muted-foreground hover:text-foreground'
             }`}
             data-testid={`button-timer-${value}`}
@@ -279,23 +279,23 @@ function FocusTimer({
         ))}
       </div>
 
-      <div className="mt-4 flex justify-center gap-2">
+      <div className="mt-3 sm:mt-4 flex justify-center gap-2">
         <button
           type="button"
           onClick={toggleRunning}
-          className={`focus-ring inline-flex items-center gap-2 rounded-lg px-5 py-2 text-xs font-mono font-bold text-white shadow-xs transition btn-press cursor-pointer ${
-            running ? 'bg-amber-600 hover:bg-amber-500' : 'bg-indigo-600 hover:bg-indigo-500'
+          className={`focus-ring inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-xs font-semibold text-white transition btn-press cursor-pointer ${
+            running ? 'bg-amber-600 hover:bg-amber-500 shadow-xs' : 'uxcel-cta bg-primary hover:bg-primary/90 text-primary-foreground'
           }`}
           data-testid="button-timer-toggle"
         >
           {running ? <Pause size={14} /> : <Play size={14} className="fill-current" />}
-          {running ? 'Pause' : seconds === 0 ? 'Restart' : 'START FOCUS'}
+          {running ? 'Pause' : seconds === 0 ? 'Restart' : 'Start Focus'}
         </button>
 
         <button
           type="button"
           onClick={reset}
-          className="focus-ring grid h-8 w-8 place-items-center rounded-lg border border-border bg-card text-muted-foreground hover:text-foreground btn-press"
+          className="focus-ring grid h-9 w-9 place-items-center rounded-xl border border-border bg-card text-muted-foreground hover:text-foreground btn-press cursor-pointer"
           aria-label="Reset timer"
           data-testid="button-timer-reset"
         >
@@ -437,28 +437,28 @@ function LearnTab({ chapterId, onOpenResources }: { chapterId: string; onOpenRes
   };
 
   return (
-    <div className="space-y-5">
-      <section className="rounded-md border border-border bg-card p-5 sm:p-6">
-        <p className="text-[10px] font-mono font-bold uppercase tracking-wider text-muted-foreground">The short version</p>
-        <p className="mt-2 text-base leading-relaxed text-foreground">{content.summary}</p>
+    <div className="space-y-3.5 sm:space-y-5">
+      <section className="uxcel-card p-3.5 sm:p-6">
+        <p className="text-xs font-semibold text-primary">The short version</p>
+        <p className="mt-1.5 sm:mt-2 text-sm sm:text-base leading-relaxed text-foreground">{content.summary}</p>
       </section>
-      <div className="grid gap-5 md:grid-cols-2">
-        <section className="rounded-md border border-border bg-card p-5">
-          <p className="text-[10px] font-mono font-bold uppercase tracking-wider text-muted-foreground">By the end, you can</p>
-          <ul className="mt-3 space-y-2.5">
+      <div className="grid gap-3.5 sm:gap-5 md:grid-cols-2">
+        <section className="uxcel-card p-3.5 sm:p-5">
+          <p className="text-xs font-semibold text-primary">By the end, you can</p>
+          <ul className="mt-2.5 sm:mt-3 space-y-2 sm:space-y-2.5">
             {content.outcomes.map((item) => (
-              <li key={item} className="flex gap-2.5 text-xs leading-relaxed text-foreground">
-                <Check size={14} className="mt-0.5 shrink-0 text-foreground" />
+              <li key={item} className="flex gap-2 sm:gap-2.5 text-xs leading-relaxed text-foreground">
+                <Check size={14} className="mt-0.5 shrink-0 text-emerald-500" />
                 <span>{item}</span>
               </li>
             ))}
           </ul>
         </section>
-        <section className="rounded-md border border-border bg-card p-5">
-          <p className="text-[10px] font-mono font-bold uppercase tracking-wider text-muted-foreground">Keep nearby</p>
-          <ul className="mt-3 space-y-2">
+        <section className="uxcel-card p-3.5 sm:p-5">
+          <p className="text-xs font-semibold text-primary">Keep nearby</p>
+          <ul className="mt-2.5 sm:mt-3 space-y-2">
             {content.formulaNotes.map((item) => (
-              <li key={item} className="rounded border border-border bg-muted/20 px-3 py-2 text-xs font-mono text-foreground leading-relaxed">
+              <li key={item} className="rounded-xl border border-border bg-muted/20 px-3 py-2 text-xs text-foreground leading-relaxed">
                 {item}
               </li>
             ))}
@@ -467,7 +467,7 @@ function LearnTab({ chapterId, onOpenResources }: { chapterId: string; onOpenRes
       </div>
 
       {/* Personal Chapter Notes (Cloud Synced across devices) */}
-      <section className="rounded-xl border border-border bg-card p-5 space-y-3" data-testid="card-chapter-notes">
+      <section className="uxcel-card p-3.5 sm:p-5 space-y-2.5 sm:space-y-3" data-testid="card-chapter-notes">
         <div className="flex items-center justify-between gap-2 flex-wrap">
           <div className="flex items-center gap-3">
             <BaxMascot
@@ -478,7 +478,7 @@ function LearnTab({ chapterId, onOpenResources }: { chapterId: string; onOpenRes
               data-testid="bax-notes-mascot"
             />
             <div>
-              <p className="text-[10px] font-mono font-bold uppercase tracking-wider text-muted-foreground">
+              <p className="text-xs font-bold text-foreground">
                 Personal Chapter Notes {isCloudUser ? '· Synced across devices' : '· Guest Local'}
               </p>
               <p className="text-xs text-muted-foreground mt-0.5">
@@ -488,7 +488,7 @@ function LearnTab({ chapterId, onOpenResources }: { chapterId: string; onOpenRes
           </div>
           {noteStatus && (
             <span
-              className={`text-xs font-mono font-semibold ${
+              className={`text-xs font-semibold ${
                 noteStatus.type === 'saved'
                   ? 'text-emerald-600 dark:text-emerald-400'
                   : 'text-rose-600 dark:text-rose-400'
@@ -510,7 +510,7 @@ function LearnTab({ chapterId, onOpenResources }: { chapterId: string; onOpenRes
               onChange={(e) => setNoteText(e.target.value)}
               rows={4}
               placeholder="Write your notes for this chapter..."
-              className="w-full rounded-lg border border-input bg-background px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-hidden focus:ring-2 focus:ring-primary/30"
+              className="w-full rounded-xl border border-input bg-background px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-hidden focus:ring-2 focus:ring-primary/30"
               data-testid="textarea-chapter-notes"
             />
             <div className="flex justify-end">
@@ -518,7 +518,7 @@ function LearnTab({ chapterId, onOpenResources }: { chapterId: string; onOpenRes
                 type="button"
                 onClick={handleSaveNote}
                 disabled={noteSaving}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-mono font-bold text-white hover:bg-indigo-500 transition disabled:opacity-50 cursor-pointer"
+                className="uxcel-cta inline-flex items-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground hover:bg-primary/90 transition disabled:opacity-50 cursor-pointer"
                 data-testid="button-save-chapter-note"
               >
                 {noteSaving ? <Loader2 size={13} className="animate-spin" /> : <Save size={13} />}
@@ -529,7 +529,7 @@ function LearnTab({ chapterId, onOpenResources }: { chapterId: string; onOpenRes
         )}
       </section>
 
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-border bg-card px-5 py-4">
+      <div className="uxcel-card flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-5 py-4">
         <div>
           <p className="text-sm font-semibold text-foreground">Ready for video lectures or NCERT notes?</p>
           <p className="text-xs text-muted-foreground">Open curated lectures and official CBSE &amp; NCERT resources for this chapter.</p>
@@ -537,7 +537,7 @@ function LearnTab({ chapterId, onOpenResources }: { chapterId: string; onOpenRes
         <button
           type="button"
           onClick={onOpenResources}
-          className="inline-flex items-center justify-center rounded-lg bg-indigo-600 px-4 py-2 text-xs font-mono font-bold text-white hover:bg-indigo-500 transition shrink-0 cursor-pointer"
+          className="uxcel-cta inline-flex items-center justify-center rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground hover:bg-primary/90 transition shrink-0 cursor-pointer"
         >
           Open Resources &amp; Videos
         </button>
@@ -556,11 +556,27 @@ export function Study() {
   } = useEnginesWorkspace();
   const [plan, setPlan] = useState<StudentPlan | null>(() => activePlan || readPlan(user?.uid));
   const [chapterId, setChapterId] = useState(() => (plan ? getInitialChapter(plan) : ''));
-  const [tab, setTab] = useState<StudyTab>(() => {
+  const [activeSection, setActiveSection] = useState<StudyTab>(() => {
     const qTab = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('tab') : null;
     return qTab === 'verify' ? 'verify' : 'learn';
   });
   const [mindMapOpen, setMindMapOpen] = useState(false);
+
+  const sectionDomId: Record<StudyTab, string> = {
+    learn: 'study-learn',
+    subtopics: 'study-subtopics',
+    videos: 'study-videos',
+    ai_guide: 'study-ai-guide',
+    verify: 'study-verify',
+  };
+
+  const scrollToSection = (target: StudyTab) => {
+    setActiveSection(target);
+    const el = document.getElementById(sectionDomId[target]);
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
 
   useEffect(() => {
     const updated = activePlan || readPlan(user?.uid);
@@ -607,6 +623,49 @@ export function Study() {
   }, [chapterId, plan?.plannedChapterIds, plan?.chapterIds, availableChapters]);
 
   const activeChapterId = chapter?.id || '';
+
+  useEffect(() => {
+    const qTab = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('tab') : null;
+    if (qTab === 'verify') {
+      const id = window.setTimeout(() => {
+        const el = document.getElementById('study-verify');
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 150);
+      return () => window.clearTimeout(id);
+    }
+    return undefined;
+  }, [activeChapterId]);
+
+  useEffect(() => {
+    if (!plan || typeof IntersectionObserver === 'undefined') return undefined;
+    const rawEntries: Array<{ tab: StudyTab; el: HTMLElement | null }> = [
+      { tab: 'learn', el: document.getElementById('study-learn') },
+      { tab: 'subtopics', el: document.getElementById('study-subtopics') },
+      { tab: 'videos', el: document.getElementById('study-videos') },
+      { tab: 'ai_guide', el: document.getElementById('study-ai-guide') },
+      { tab: 'verify', el: document.getElementById('study-verify') },
+    ];
+    const entriesMap = rawEntries.filter(
+      (entry): entry is { tab: StudyTab; el: HTMLElement } => Boolean(entry.el)
+    );
+
+    if (entriesMap.length === 0) return undefined;
+
+    const observer = new IntersectionObserver(
+      (observed) => {
+        for (const entry of observed) {
+          if (entry.isIntersecting) {
+            const match = entriesMap.find((m) => m.el === entry.target);
+            if (match) setActiveSection(match.tab);
+          }
+        }
+      },
+      { rootMargin: '-20% 0px -60% 0px', threshold: 0.05 }
+    );
+
+    entriesMap.forEach((entry) => observer.observe(entry.el));
+    return () => observer.disconnect();
+  }, [plan, activeChapterId]);
 
   const groupedSelectableChapters = useMemo(() => {
     const groups = new Map<string, Chapter[]>();
@@ -659,56 +718,56 @@ export function Study() {
   const activeChapterMastery = chapterMasteryByChapterId.get(activeChapterId) || null;
   const activeConceptMastery = conceptMasteryList.filter((c) => c.chapterId === activeChapterId);
 
-  const tabs: { value: StudyTab; label: string }[] = [
-    { value: 'learn', label: 'Concept Overview' },
-    { value: 'videos', label: 'Resources & Videos' },
-    { value: 'subtopics', label: 'NCERT Subtopics' },
-    { value: 'verify', label: 'Verify & Mastery Test' },
-    { value: 'ai_guide', label: 'Ask Bax AI' },
+  const sectionAnchors: { value: StudyTab; label: string }[] = [
+    { value: 'learn', label: '01 · Concept Overview' },
+    { value: 'subtopics', label: '02 · NCERT Subtopics' },
+    { value: 'videos', label: '03 · Resources & Videos' },
+    { value: 'ai_guide', label: '04 · Ask Bax AI' },
+    { value: 'verify', label: '05 · Verify & Mastery Test' },
   ];
 
   return (
-    <div className="human-layout mx-auto max-w-6xl px-5 py-10 sm:px-8 sm:py-12 animate-page-enter">
-      <div className="flex flex-col gap-4 border-b border-border/80 pb-6 lg:flex-row lg:items-end lg:justify-between">
+    <div className="human-layout mx-auto max-w-6xl px-3 py-4 sm:px-8 sm:py-12 animate-page-enter">
+      <div className="flex flex-col gap-3 sm:gap-4 border-b border-border/80 pb-3.5 sm:pb-6 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <p className="text-xs font-mono font-bold uppercase tracking-[.16em] text-indigo-600 dark:text-indigo-400">
-            Learn &amp; Test · Study Room
+          <p className="text-xs font-semibold text-primary">
+            Learn &amp; Test · Unified Study Room
           </p>
-          <h1 className="font-display mt-2 text-3xl sm:text-5xl font-extrabold leading-tight tracking-tight text-foreground">
+          <h1 className="mt-1 sm:mt-2 text-[clamp(1.3rem,5.5vw,3rem)] sm:text-5xl font-extrabold leading-tight tracking-tight text-foreground">
             Study and verify one chapter properly.
           </h1>
-          <p className="mt-2.5 max-w-2xl text-sm leading-6 text-muted-foreground">
-            Master the core concepts, watch curated lectures, clear NCERT subtopics, and pass a Chapter Mastery exam to prove retention.
+          <p className="mt-1.5 sm:mt-2.5 max-w-2xl text-xs sm:text-sm leading-5 sm:leading-6 text-muted-foreground line-clamp-2 sm:line-clamp-none">
+            Everything for this chapter in one continuous workspace — concept overview, notes, NCERT subtopics, video lectures, AI mentor, and mastery verification.
           </p>
         </div>
-        <div className="flex items-center gap-2 self-start flex-wrap font-mono text-xs">
+        <div className="flex items-center gap-2 self-start flex-wrap text-xs">
           <button
             type="button"
-            onClick={() => setTab('verify')}
-            className="focus-ring inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2.5 font-bold transition cursor-pointer whitespace-nowrap"
+            onClick={() => scrollToSection('verify')}
+            className="uxcel-cta focus-ring inline-flex items-center gap-1.5 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground px-3.5 py-2 sm:px-4 sm:py-2.5 font-semibold transition cursor-pointer whitespace-nowrap"
             data-testid="button-study-open-verify"
           >
             <span>Verify Chapter Mastery</span>
           </button>
           <Link
             href="/dashboard"
-            className="focus-ring inline-flex items-center gap-2 rounded-lg border border-border bg-card px-4 py-2.5 font-semibold hover:bg-muted transition whitespace-nowrap"
+            className="focus-ring inline-flex items-center gap-1.5 sm:gap-2 rounded-xl border border-border bg-card px-3 py-2 sm:px-4 sm:py-2.5 font-semibold hover:bg-muted transition whitespace-nowrap"
             data-testid="link-study-dashboard"
           >
-            <FileText size={15} className="text-indigo-600 dark:text-indigo-400" /> Dashboard
+            <FileText size={14} className="text-primary" /> Dashboard
           </Link>
         </div>
       </div>
 
-      <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
+      <div className="mt-4 sm:mt-8 grid gap-4 sm:gap-6 lg:grid-cols-[minmax(0,1fr)_320px] items-start">
         <div className="min-w-0">
-          <div className="border-y border-border py-4 sm:py-5">
-            <div className="flex items-center justify-between mb-2">
-              <label className="text-xs font-mono font-bold uppercase tracking-[.14em] text-indigo-600 dark:text-indigo-400">
+          <div className="border-y border-border py-3 sm:py-5">
+            <div className="flex items-center justify-between mb-1.5 sm:mb-2">
+              <label className="text-xs font-semibold text-primary">
                 Choose a chapter
               </label>
               {isFetchingChapterData && (
-                <span className="flex items-center gap-1.5 text-[11px] font-mono text-indigo-600 dark:text-indigo-400">
+                <span className="flex items-center gap-1.5 text-xs text-primary">
                   <Loader2 size={12} className="animate-spin" />
                   <span>Syncing...</span>
                 </span>
@@ -720,9 +779,9 @@ export function Study() {
               onChange={(event) => {
                 const newId = event.target.value;
                 setChapterId(newId);
-                setTab('learn');
+                setActiveSection('learn');
               }}
-              className="focus-ring w-full rounded-lg border border-input bg-background px-4 py-3 text-sm font-semibold"
+              className="focus-ring w-full rounded-xl border border-input bg-card px-3 py-2 sm:px-4 sm:py-3 text-xs sm:text-sm font-semibold"
               data-testid="select-study-chapter"
             >
               {groupedSelectableChapters.map(([subjectLabel, items]) => (
@@ -736,30 +795,37 @@ export function Study() {
               ))}
             </select>
 
-
-            {/* Quick Action Button for Visual Mind Map */}
-            <div className="mt-3 flex items-center gap-2 flex-wrap">
+            {/* Quick Action Button for Visual Mind Map + Mobile Timer Jump */}
+            <div className="mt-2.5 sm:mt-3 flex items-center gap-2 flex-wrap">
               <button
                 type="button"
                 onClick={() => setMindMapOpen(true)}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-500/35 bg-indigo-500/10 px-3 py-1.5 text-xs font-mono font-bold text-indigo-700 dark:text-indigo-300 hover:bg-indigo-500/20 transition cursor-pointer"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-primary/25 bg-primary/10 px-3 py-1.5 text-xs font-semibold text-primary hover:bg-primary/15 transition cursor-pointer"
                 title="Open Interactive Visual Mind Map"
               >
                 <Compass size={13} />
                 <span>Interactive Mind Map</span>
               </button>
+
+              <a
+                href="#study-focus-timer"
+                className="lg:hidden inline-flex items-center gap-1.5 rounded-xl border border-border bg-card px-3 py-1.5 text-xs font-semibold text-foreground hover:bg-muted transition"
+              >
+                <Clock3 size={13} className="text-primary" />
+                <span>Focus Timer</span>
+              </a>
             </div>
 
-            <div className="mt-4 flex items-center gap-1 overflow-x-auto border-b border-border -mb-px">
-              {tabs.map((item) => (
+            <div className="mt-2.5 sm:mt-4 flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 sm:pb-1">
+              {sectionAnchors.map((item) => (
                 <button
                   type="button"
                   key={item.value}
-                  onClick={() => setTab(item.value)}
-                  className={`focus-ring shrink-0 px-3.5 py-2 text-xs sm:text-[13px] font-medium transition-colors border-b-2 -mb-px cursor-pointer ${
-                    tab === item.value
-                      ? 'border-indigo-600 dark:border-indigo-400 text-indigo-600 dark:text-indigo-400 font-semibold'
-                      : 'border-transparent text-muted-foreground hover:text-foreground hover:border-border'
+                  onClick={() => scrollToSection(item.value)}
+                  className={`focus-ring shrink-0 rounded-full border px-2.5 py-1 sm:px-3 sm:py-1.5 text-[11.5px] sm:text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                    activeSection === item.value
+                      ? 'border-primary/40 bg-primary/10 text-primary'
+                      : 'border-border bg-card text-muted-foreground hover:text-foreground hover:bg-muted/60'
                   }`}
                   data-testid={`button-study-tab-${item.value}`}
                 >
@@ -769,26 +835,71 @@ export function Study() {
             </div>
           </div>
 
-          <div className="mt-5 animate-page-enter">
-            {tab === 'learn' && (
-              <LearnTab chapterId={activeChapterId} onOpenResources={() => setTab('videos')} />
-            )}
-            {tab === 'videos' && (
+          <div className="mt-4 sm:mt-6 space-y-6 sm:space-y-10 animate-page-enter">
+            {/* 01 · Concept Overview & Personal Notes */}
+            <section id="study-learn" className="scroll-mt-24 space-y-3">
+              <div className="flex items-center justify-between border-b border-border/60 pb-2">
+                <h2 className="text-sm font-bold uppercase tracking-wider text-primary">
+                  01 · Concept Overview &amp; Notes
+                </h2>
+                <span className="text-xs text-muted-foreground">{chapter?.title}</span>
+              </div>
+              <LearnTab chapterId={activeChapterId} onOpenResources={() => scrollToSection('videos')} />
+            </section>
+
+            {/* 02 · NCERT Subtopics Checklist */}
+            <section id="study-subtopics" className="scroll-mt-24 space-y-3">
+              <div className="flex items-center justify-between border-b border-border/60 pb-2">
+                <h2 className="text-sm font-bold uppercase tracking-wider text-primary">
+                  02 · NCERT Subtopics Checklist
+                </h2>
+                <span className="text-xs text-muted-foreground">Line-by-line syllabus</span>
+              </div>
+              <ChapterSubtopicsCard
+                chapterId={activeChapterId}
+                chapterTitle={chapter?.title || 'Active Chapter'}
+                subject={chapter?.subject}
+                onAskBax={() => scrollToSection('ai_guide')}
+              />
+            </section>
+
+            {/* 03 · Video Lectures & Official NCERT Resources */}
+            <section id="study-videos" className="scroll-mt-24 space-y-3">
+              <div className="flex items-center justify-between border-b border-border/60 pb-2">
+                <h2 className="text-sm font-bold uppercase tracking-wider text-primary">
+                  03 · Resources &amp; Video Lectures
+                </h2>
+                <span className="text-xs text-muted-foreground">Curated lectures &amp; NCERT PDFs</span>
+              </div>
               <ResourceDiscoverySection
                 chapterId={activeChapterId}
                 chapterTitle={chapter?.title}
                 subject={chapter?.subject}
               />
-            )}
-            {tab === 'subtopics' && (
-              <ChapterSubtopicsCard
-                chapterId={activeChapterId}
-                chapterTitle={chapter?.title || 'Active Chapter'}
-                subject={chapter?.subject}
-                onAskBax={() => setTab('ai_guide')}
+            </section>
+
+            {/* 04 · Ask Bax AI Study Mentor */}
+            <section id="study-ai-guide" className="scroll-mt-24 space-y-3">
+              <div className="flex items-center justify-between border-b border-border/60 pb-2">
+                <h2 className="text-sm font-bold uppercase tracking-wider text-primary">
+                  04 · Ask Bax AI Study Mentor
+                </h2>
+                <span className="text-xs text-muted-foreground">Formulas, PYQ traps &amp; doubts</span>
+              </div>
+              <AIChapterGuide
+                subject={chapter?.subject || 'PCM'}
+                chapterName={chapter?.title || 'Active Chapter'}
               />
-            )}
-            {tab === 'verify' && (
+            </section>
+
+            {/* 05 · Verify & Chapter Mastery Exam */}
+            <section id="study-verify" className="scroll-mt-24 space-y-3">
+              <div className="flex items-center justify-between border-b border-border/60 pb-2">
+                <h2 className="text-sm font-bold uppercase tracking-wider text-primary">
+                  05 · Verify &amp; Mastery Test
+                </h2>
+                <span className="text-xs text-muted-foreground">Prove chapter retention</span>
+              </div>
               <VerificationQuizRunner
                 chapterId={activeChapterId}
                 chapterTitle={chapter?.title || 'Active Chapter'}
@@ -798,17 +909,14 @@ export function Study() {
                 conceptMastery={activeConceptMastery}
                 onCompleted={applyAssessmentSubmission}
               />
-            )}
-            {tab === 'ai_guide' && (
-              <AIChapterGuide
-                subject={chapter?.subject || 'PCM'}
-                chapterName={chapter?.title || 'Active Chapter'}
-              />
-            )}
+            </section>
           </div>
         </div>
 
-        <aside className="order-first space-y-5 lg:order-last">
+        <aside
+          id="study-focus-timer"
+          className="scroll-mt-16 space-y-3.5 sm:space-y-5 lg:sticky lg:top-20 lg:self-start"
+        >
           <FocusTimer
             chapterId={activeChapterId}
             defaultMinutes={user?.learningPreferences?.focusInterval || 25}
@@ -838,7 +946,7 @@ export function Study() {
             className="w-full"
           />
 
-          <section className="border-t border-border pt-5" data-testid="card-study-reminder">
+          <section className="hidden lg:block border-t border-border pt-5" data-testid="card-study-reminder">
             <p className="text-xs font-bold uppercase tracking-[.16em] text-primary">A useful sequence</p>
             <ol className="mt-4 space-y-3 text-sm leading-6">
               <li>

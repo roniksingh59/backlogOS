@@ -34,31 +34,31 @@ export function SpacedRevisionCard({
 
   return (
     <section
-      className="border border-border bg-card p-5 sm:p-6"
+      className="uxcel-card p-5 sm:p-6"
       data-testid="card-spaced-revisions"
     >
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/80 pb-4">
         <div>
-          <span className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground block">
+          <span className="text-xs font-semibold text-primary block">
             Memory Retention · Spaced Recall
           </span>
-          <h3 className="font-display text-lg font-bold tracking-tight text-foreground mt-0.5 flex items-center gap-2">
-            Spaced Revision Engine
+          <h3 className="text-lg font-bold tracking-tight text-foreground mt-0.5 flex items-center gap-2.5">
+            <span>Spaced Revision Engine</span>
             {dueRevisions.length > 0 && (
-              <span className="rounded border border-amber-500/30 bg-amber-500/10 px-1.5 py-0.2 text-[10px] font-mono font-bold text-amber-600 dark:text-amber-400">
-                {dueRevisions.length} due today
+              <span className="text-xs font-bold text-amber-600 dark:text-amber-400 tabular-nums">
+                · {dueRevisions.length} due today
               </span>
             )}
           </h3>
         </div>
 
-        <div className="flex items-center gap-1.5 font-mono text-xs">
+        <div className="flex flex-wrap items-center gap-1.5 text-xs">
           <button
             type="button"
             onClick={() => setActiveTab('due')}
-            className={`rounded border px-2.5 py-1 transition cursor-pointer ${
+            className={`rounded-xl border px-3 py-1.5 font-semibold transition cursor-pointer ${
               activeTab === 'due'
-                ? 'bg-foreground text-background border-foreground font-bold'
+                ? 'bg-primary text-primary-foreground border-primary shadow-xs'
                 : 'border-border bg-card text-muted-foreground hover:text-foreground'
             }`}
           >
@@ -67,9 +67,9 @@ export function SpacedRevisionCard({
           <button
             type="button"
             onClick={() => setActiveTab('all')}
-            className={`rounded border px-2.5 py-1 transition cursor-pointer ${
+            className={`rounded-xl border px-3 py-1.5 font-semibold transition cursor-pointer ${
               activeTab === 'all'
-                ? 'bg-foreground text-background border-foreground font-bold'
+                ? 'bg-primary text-primary-foreground border-primary shadow-xs'
                 : 'border-border bg-card text-muted-foreground hover:text-foreground'
             }`}
           >
@@ -77,65 +77,66 @@ export function SpacedRevisionCard({
           </button>
           <Link
             href="/revision"
-            className="rounded border border-indigo-500/35 bg-indigo-500/10 px-2.5 py-1 text-indigo-700 dark:text-indigo-300 font-semibold hover:bg-indigo-500/20 transition"
+            className="rounded-xl border border-primary/25 bg-primary/10 px-3 py-1.5 text-primary font-semibold hover:bg-primary/15 transition inline-flex items-center gap-1"
           >
-            Open Revision →
+            <span>Open Revision</span>
+            <ArrowRight size={12} />
           </Link>
         </div>
       </div>
 
       {displayList.length === 0 ? (
-        <div className="py-8 text-center text-xs font-mono text-muted-foreground">
-          <p className="font-medium text-foreground">No revisions due today.</p>
-          <p className="mt-1 text-[11px]">
+        <div className="py-8 text-center text-xs text-muted-foreground">
+          <p className="font-semibold text-foreground text-sm">No revisions due today.</p>
+          <p className="mt-1">
             Mastered and completed chapters schedule adaptive reviews starting at 1, 3, 7, 14, and 30 days.
           </p>
         </div>
       ) : (
-        <div className="mt-3 divide-y divide-border border-t border-b border-border">
+        <div className="mt-3 divide-y divide-border/80">
           {displayList.slice(0, 5).map((rev) => {
             const status = evaluateRevisionStatus(rev);
             return (
               <div
                 key={rev.id}
-                className="py-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs"
+                className="py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs"
               >
                 <div className="flex items-center gap-3 min-w-0">
-                  <span className="font-mono text-muted-foreground text-xs w-8 shrink-0 font-medium tabular-nums">
+                  <span className="text-muted-foreground text-xs w-7 shrink-0 font-semibold tabular-nums">
                     R{rev.revisionNumber}
                   </span>
 
-                  <span className="font-mono text-xs font-bold text-foreground w-24 shrink-0 truncate">
+                  <span className="text-xs font-bold text-foreground w-24 shrink-0 truncate">
                     {rev.subject}
                   </span>
 
                   <div className="min-w-0 flex items-center gap-2">
-                    <span className="font-medium text-foreground truncate">
+                    <span className="font-semibold text-foreground truncate">
                       {rev.chapterTitle}
                     </span>
 
                     <span
-                      className={`text-[10px] font-mono px-1.5 py-0.2 rounded border shrink-0 ${
+                      className={`text-xs font-semibold shrink-0 tabular-nums ${
                         status === 'overdue'
-                          ? 'border-rose-500/40 text-rose-600 dark:text-rose-400 bg-rose-500/5'
+                          ? 'text-rose-600 dark:text-rose-400'
                           : status === 'due'
-                          ? 'border-amber-500/40 text-amber-600 dark:text-amber-400 bg-amber-500/5'
-                          : 'border-border text-muted-foreground'
+                          ? 'text-amber-600 dark:text-amber-400'
+                          : 'text-muted-foreground'
                       }`}
                     >
                       {status === 'due'
-                        ? 'due today'
+                        ? '· Due today'
                         : status === 'overdue'
-                        ? 'overdue'
-                        : `due ${rev.scheduledDate}`}
+                        ? '· Overdue'
+                        : `· Due ${rev.scheduledDate}`}
                     </span>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2 self-end sm:self-center shrink-0 font-mono text-[11px]">
+                <div className="flex items-center gap-2.5 self-end sm:self-center shrink-0 text-xs font-semibold">
                   <Link
-                    href={`/revision`}
-                    className="text-foreground hover:underline"
+                    href="/revision"
+                    className="text-primary hover:underline"
                   >
                     Recall Quiz
                   </Link>
@@ -143,9 +144,10 @@ export function SpacedRevisionCard({
                   <button
                     type="button"
                     onClick={() => onCompleteRevision(rev.id, 'strong')}
-                    className="text-emerald-600 dark:text-emerald-400 hover:underline cursor-pointer"
+                    className="text-emerald-600 dark:text-emerald-400 hover:underline cursor-pointer inline-flex items-center gap-1"
                   >
-                    ✓ Retained
+                    <CheckCircle2 size={12} />
+                    <span>Retained</span>
                   </button>
                 </div>
               </div>

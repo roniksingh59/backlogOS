@@ -28,6 +28,7 @@ const DELETED_PLAN_IDS_KEY = 'backlogos-deleted-plan-ids-v1';
 const DONE_KEY = 'backlogos-completed-v1';
 const REST_DATES_KEY = 'backlogos-rest-dates-v1';
 const SESSIONS_KEY = 'backlogos-study-sessions-v1';
+const LOGGED_IN_SECONDS_KEY = 'backlogos-logged-in-seconds-v1';
 
 // Enhanced BacklogOS storage keys
 const BACKLOG_ITEMS_KEY = 'backlogos-backlog-items-v2';
@@ -860,3 +861,39 @@ export function saveVerifiedTasks(ids: string[], userId?: string): string[] {
   }
   return unique;
 }
+
+// ----------------------------------------------------------------------
+// TOTAL LOGGED-IN TIME TRACKER (Accumulated Active Seconds)
+// ----------------------------------------------------------------------
+
+export function readLoggedInSeconds(userId?: string): number {
+  try {
+    const raw = getStoredItem(LOGGED_IN_SECONDS_KEY, userId);
+    if (!raw) return 0;
+    const parsed = Number(raw);
+    return Number.isFinite(parsed) && parsed > 0 ? Math.floor(parsed) : 0;
+  } catch {
+    return 0;
+  }
+}
+
+export function saveLoggedInSeconds(seconds: number, userId?: string): number {
+  const safeSeconds = Math.max(0, Math.floor(Number(seconds) || 0));
+  setStoredItem(LOGGED_IN_SECONDS_KEY, String(safeSeconds), userId);
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(
+      new CustomEvent('backlogos-session-time-updated', {
+        detail: { seconds: safeSeconds, userId },
+      })
+    );
+  }
+  return safeSeconds;
+}
+
+export function addLoggedInSeconds(deltaSeconds: number, userId?: string): number {
+  const safeDelta = Math.max(0, Math.floor(Number(deltaSeconds) || 0));
+  const current = readLoggedInSeconds(userId);
+  if (safeDelta === 0) return current;
+  return saveLoggedInSeconds(current + safeDelta, userId);
+}
+

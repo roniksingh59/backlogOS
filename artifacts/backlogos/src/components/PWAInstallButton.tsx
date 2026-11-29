@@ -78,11 +78,11 @@ export function PWAInstallButton({ className = '', variant = 'header' }: PWAInst
       <button
         type="button"
         onClick={handleInstallClick}
-        className={`focus-ring inline-flex items-center gap-1.5 rounded-lg border border-border bg-background hover:bg-muted text-foreground px-2.5 py-1.5 text-xs font-mono font-medium transition cursor-pointer shrink-0 ${className}`}
+        className={`focus-ring inline-flex h-7 sm:h-8 items-center gap-1 sm:gap-1.5 rounded-lg border border-border bg-background hover:bg-muted text-foreground px-2 sm:px-2.5 py-1 sm:py-1.5 text-[11px] sm:text-xs font-mono font-medium transition cursor-pointer shrink-0 whitespace-nowrap ${className}`}
         data-testid="button-install-pwa"
         title="Install BacklogOS as a native phone or desktop app"
       >
-        <Smartphone size={13} className="text-indigo-600 dark:text-indigo-400 shrink-0" />
+        <Smartphone size={12} className="text-indigo-600 dark:text-indigo-400 shrink-0" />
         <span className="font-semibold hidden sm:inline">Install App</span>
         <span className="font-semibold sm:hidden text-[11px]">App</span>
       </button>

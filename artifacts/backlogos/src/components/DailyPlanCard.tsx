@@ -182,44 +182,46 @@ export function DailyPlanCard({
 
   return (
     <section
-      className="rounded-lg border border-border bg-card p-4 sm:p-5 transition"
+      className="uxcel-card p-3.5 sm:p-6 transition"
       data-testid="card-smart-daily-plan"
     >
       {/* Header */}
-      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border pb-3.5">
+      <div className="flex flex-wrap items-start justify-between gap-2.5 sm:gap-4 border-b border-border/80 pb-3 sm:pb-4">
         <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono text-muted-foreground">
-            <span>
-              {activePlan.dayOfWeekLabel ? `${activePlan.dayOfWeekLabel} Routine` : 'Today'} · {activePlan.availableHours}h Allocated
+          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 text-[11px] sm:text-xs text-muted-foreground tabular-nums">
+            <span className="font-medium text-foreground/80">
+              {activePlan.dayOfWeekLabel ? `${activePlan.dayOfWeekLabel} Routine` : 'Today'}
             </span>
+            <span>·</span>
+            <span>{activePlan.availableHours}h Allocated</span>
             <span>({completedMinutes}/{activePlan.totalMinutes}m done)</span>
             {activePlan.rhythmBadge && (
               <>
                 <span aria-hidden="true">·</span>
-                <span className="font-semibold text-foreground">{activePlan.rhythmBadge}</span>
+                <span className="font-semibold text-primary">{activePlan.rhythmBadge}</span>
               </>
             )}
           </div>
-          <h2 className="text-base sm:text-lg font-bold tracking-tight text-foreground mt-1">
+          <h2 className="text-base sm:text-xl font-bold tracking-tight text-foreground mt-0.5 sm:mt-1">
             {activePlan.rhythmTitle || 'Daily Study Plan'}
           </h2>
           {activePlan.rhythmDescription && (
-            <p className="text-xs text-muted-foreground mt-0.5 max-w-2xl">
+            <p className="text-xs text-muted-foreground mt-1 max-w-2xl leading-relaxed line-clamp-2 sm:line-clamp-none">
               {activePlan.rhythmDescription}
             </p>
           )}
         </div>
 
         {/* Primary and secondary actions */}
-        <div className="flex flex-wrap items-center gap-1.5 font-mono text-xs shrink-0">
+        <div className="flex w-full sm:w-auto items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar text-xs shrink-0 pb-0.5 sm:pb-0">
           {/* 1-Click Calendar Sync Button */}
           <button
             type="button"
             onClick={handleSyncGoogleCalendar}
-            className="flex items-center gap-1 rounded-md border border-sky-400/30 bg-sky-500/10 hover:bg-sky-500/20 text-sky-600 dark:text-sky-300 px-2.5 py-1 text-xs font-semibold transition shadow-2xs"
+            className="flex shrink-0 items-center gap-1.5 rounded-xl border border-sky-500/25 bg-sky-500/8 hover:bg-sky-500/15 text-sky-600 dark:text-sky-300 px-2.5 py-1.5 text-xs font-semibold transition cursor-pointer whitespace-nowrap"
             title="Sync first study block directly to Google Calendar"
           >
-            <Calendar size={12} className="text-sky-500" />
+            <Calendar size={13} className="text-sky-500" />
             <span className="hidden sm:inline">Google Cal</span>
           </button>
 
@@ -227,37 +229,37 @@ export function DailyPlanCard({
           <button
             type="button"
             onClick={handleDownloadIcs}
-            className="flex items-center gap-1 rounded-md border border-border bg-background px-2.5 py-1 text-muted-foreground hover:text-foreground hover:bg-muted transition"
+            className="flex shrink-0 items-center gap-1.5 rounded-xl border border-border bg-background px-2.5 py-1.5 text-muted-foreground hover:text-foreground hover:bg-muted font-medium transition cursor-pointer whitespace-nowrap"
             title="Download .ics calendar file for Apple/Outlook/Android"
           >
-            <Download size={12} />
+            <Download size={13} />
             <span className="hidden sm:inline">.ICS</span>
           </button>
 
           <button
             type="button"
             onClick={() => setShowConfig(!showConfig)}
-            className="flex items-center gap-1 rounded-md border border-border bg-background px-2.5 py-1 text-muted-foreground hover:text-foreground hover:bg-muted transition"
+            className="flex shrink-0 items-center gap-1.5 rounded-xl border border-border bg-background px-2.5 py-1.5 text-muted-foreground hover:text-foreground hover:bg-muted font-medium transition cursor-pointer whitespace-nowrap"
             data-testid="button-customize-daily-plan"
           >
-            <SlidersHorizontal size={12} />
+            <SlidersHorizontal size={13} />
             <span>Configure</span>
           </button>
 
           <button
             type="button"
             onClick={handleRegenerate}
-            className="flex items-center gap-1 rounded-md border border-border bg-background px-2.5 py-1 text-muted-foreground hover:text-foreground hover:bg-muted transition"
+            className="flex shrink-0 items-center gap-1.5 rounded-xl border border-border bg-background px-2.5 py-1.5 text-muted-foreground hover:text-foreground hover:bg-muted font-medium transition cursor-pointer whitespace-nowrap"
             data-testid="button-regenerate-daily-plan"
           >
-            <RotateCcw size={12} />
+            <RotateCcw size={13} />
             <span>Regenerate</span>
           </button>
 
           {firstIncompleteSlot && (
             <Link
               href={`/study?chapter=${firstIncompleteSlot.chapterId}&duration=${firstIncompleteSlot.durationMinutes}`}
-              className="flex items-center gap-1.5 rounded-md bg-indigo-600 hover:bg-indigo-500 text-white px-3 py-1.5 font-bold transition shadow-2xs"
+              className="uxcel-cta flex shrink-0 items-center gap-1.5 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground px-3 py-1.5 font-semibold transition whitespace-nowrap"
               data-testid="button-start-todays-plan"
             >
               <Play size={11} className="fill-current" />
@@ -269,23 +271,23 @@ export function DailyPlanCard({
 
       {/* Configuration Drawer */}
       {showConfig && (
-        <div className="my-3.5 rounded-md border border-border bg-muted/30 p-3 text-xs space-y-3 font-mono">
+        <div className="my-4 rounded-xl border border-border bg-muted/30 p-4 text-xs space-y-3">
           <div className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-4">
               {/* Hours selection */}
               <div>
-                <span className="block text-muted-foreground text-[11px] mb-1">
-                  Target Hours: {availableHours}h
+                <span className="block text-muted-foreground text-xs font-medium mb-1.5">
+                  Target Hours: <strong className="text-foreground tabular-nums">{availableHours}h</strong>
                 </span>
-                <div className="flex items-center gap-1">
+                <div className="flex items-center gap-1.5">
                   {[2, 3, 4, 5, 6, 8].map((h) => (
                     <button
                       key={h}
                       type="button"
                       onClick={() => setAvailableHours(h)}
-                      className={`rounded px-2 py-0.5 text-xs transition ${
+                      className={`rounded-lg px-2.5 py-1 text-xs font-semibold tabular-nums transition cursor-pointer ${
                         availableHours === h
-                          ? 'bg-foreground text-background font-bold'
+                          ? 'bg-primary text-primary-foreground shadow-xs'
                           : 'border border-border bg-card text-muted-foreground hover:text-foreground'
                       }`}
                     >
@@ -296,7 +298,7 @@ export function DailyPlanCard({
               </div>
 
               {/* Multi-subject note */}
-              <div className="text-[11px] text-muted-foreground">
+              <div className="text-xs text-muted-foreground">
                 <span className="font-semibold text-foreground">Rule: </span>
                 Max 2 focused subjects per day to prevent burnout (Core on weekdays, Electives on Wed & Weekends).
               </div>
@@ -304,7 +306,7 @@ export function DailyPlanCard({
 
             {/* Subjects Selection */}
             <div>
-              <span className="block text-muted-foreground text-[11px] mb-1">
+              <span className="block text-muted-foreground text-xs font-medium mb-1.5">
                 Active Subjects to Balance:
               </span>
               <div className="flex flex-wrap items-center gap-1.5">
@@ -313,9 +315,9 @@ export function DailyPlanCard({
                     key={sub}
                     type="button"
                     onClick={() => toggleSubject(sub)}
-                    className={`rounded px-2 py-0.5 text-xs transition ${
+                    className={`rounded-lg px-2.5 py-1 text-xs font-medium transition cursor-pointer ${
                       selectedSubjects.includes(sub)
-                        ? 'bg-foreground text-background font-bold'
+                        ? 'bg-primary text-primary-foreground font-semibold'
                         : 'border border-border bg-card text-muted-foreground hover:text-foreground'
                     }`}
                   >
@@ -330,7 +332,7 @@ export function DailyPlanCard({
             <button
               type="button"
               onClick={handleRegenerate}
-              className="rounded bg-foreground text-background px-3 py-1 text-xs font-bold"
+              className="uxcel-cta rounded-xl bg-primary text-primary-foreground px-3.5 py-1.5 text-xs font-semibold cursor-pointer"
             >
               Apply & Regenerate
             </button>
@@ -340,13 +342,13 @@ export function DailyPlanCard({
 
       {/* Prerequisite Warnings */}
       {activePlan.prerequisiteWarnings.length > 0 && (
-        <div className="my-2.5 space-y-1 font-mono text-[11px]">
+        <div className="my-3 space-y-1.5 text-xs">
           {activePlan.prerequisiteWarnings.slice(0, 2).map((w, idx) => (
             <div
               key={idx}
-              className="flex items-start gap-2 rounded-md border border-amber-500/30 bg-amber-500/10 px-3 py-1.5 text-amber-800 dark:text-amber-200"
+              className="flex items-start gap-2 rounded-xl border border-amber-500/30 bg-amber-500/8 px-3.5 py-2 text-amber-800 dark:text-amber-200"
             >
-              <AlertTriangle size={12} className="shrink-0 mt-0.5 text-amber-500" />
+              <AlertTriangle size={13} className="shrink-0 mt-0.5 text-amber-500" />
               <span>{w}</span>
             </div>
           ))}
@@ -354,20 +356,20 @@ export function DailyPlanCard({
       )}
 
       {/* Subtle Progress Bar */}
-      <div className="mt-3 flex items-center gap-3">
-        <div className="h-1.5 flex-1 bg-muted overflow-hidden rounded-full">
+      <div className="mt-4 flex items-center gap-3">
+        <div className="h-2 flex-1 bg-muted overflow-hidden rounded-full">
           <div
-            className="h-full bg-indigo-600 dark:bg-indigo-500 progress-bar-smooth"
+            className="h-full bg-primary rounded-full progress-bar-smooth"
             style={{ width: `${completionPercent}%` }}
           />
         </div>
-        <span className="font-mono tabular-nums text-[11px] font-semibold text-muted-foreground">
+        <span className="tabular-nums text-xs font-bold text-foreground">
           {completionPercent}%
         </span>
       </div>
 
       {/* Tasks List - Notion Structure (What -> Why -> Duration -> Resources -> Action) */}
-      <div className="mt-3.5 divide-y divide-border">
+      <div className="mt-3 sm:mt-3.5 divide-y divide-border">
         {activePlan.slots.length === 0 && (
           <p className="py-6 text-center text-xs text-muted-foreground">
             No pending study blocks left in this plan.
@@ -376,14 +378,14 @@ export function DailyPlanCard({
         {activePlan.slots.map((slot, index) => (
           <div
             key={slot.id}
-            className={`py-3.5 first:pt-1 transition-all duration-200 ${
+            className={`py-2.5 sm:py-3.5 first:pt-1 transition-all duration-200 ${
               slot.completed ? 'opacity-60 bg-muted/5' : 'hover:bg-muted/10'
             }`}
             data-testid={`daily-slot-${slot.id}`}
           >
             {/* Task Row: Checkbox, Details, Actions */}
-            <div className="flex items-start justify-between gap-3">
-              <div className="flex items-start gap-2.5 min-w-0 flex-1">
+            <div className="flex items-start justify-between gap-2 sm:gap-3">
+              <div className="flex items-start gap-2 sm:gap-2.5 min-w-0 flex-1">
                 {/* Complete checkbox button */}
                 {onToggleSlotComplete ? (
                   <button
@@ -407,22 +409,22 @@ export function DailyPlanCard({
 
                 <div className="min-w-0 flex-1">
                   {/* Title & Metadata line */}
-                  <div className="flex items-baseline gap-2 flex-wrap">
-                    <span className="font-mono text-xs text-muted-foreground">
+                  <div className="flex items-baseline gap-1.5 sm:gap-2 flex-wrap">
+                    <span className="text-xs font-medium text-muted-foreground tabular-nums">
                       {index + 1}.
                     </span>
 
-                    <span className={`font-mono text-xs font-bold ${getSubjectTone(slot.subject)}`}>
+                    <span className={`text-xs font-bold ${getSubjectTone(slot.subject)}`}>
                       {slot.subject}
                     </span>
 
                     <span className="text-muted-foreground text-xs">·</span>
 
-                    <span className={`font-semibold text-sm transition-all duration-200 ${slot.completed ? 'line-through text-muted-foreground' : 'text-foreground'}`}>
+                    <span className={`font-semibold text-[13.5px] sm:text-sm break-words transition-all duration-200 ${slot.completed ? 'line-through text-muted-foreground' : 'text-foreground'}`}>
                       {slot.chapterTitle}
                     </span>
 
-                    <span className="font-mono tabular-nums text-[11px] text-muted-foreground">
+                    <span className="tabular-nums text-[11px] sm:text-xs text-muted-foreground">
                       {slot.durationMinutes} min · {slot.kind}
                       {slot.slotRole
                         ? ` · ${
@@ -439,7 +441,7 @@ export function DailyPlanCard({
 
                   {/* Why / Reason */}
                   {slot.reason && (
-                    <p className="mt-0.5 text-xs text-muted-foreground font-mono leading-relaxed">
+                    <p className="mt-1 text-xs text-muted-foreground leading-relaxed">
                       {slot.reason}
                     </p>
                   )}
@@ -450,7 +452,7 @@ export function DailyPlanCard({
               <div className="flex items-center gap-1.5 shrink-0 self-start">
                 <Link
                   href={`/study?chapter=${slot.chapterId}&duration=${slot.durationMinutes}`}
-                  className="inline-flex items-center gap-1 rounded-md border border-indigo-600/30 bg-indigo-600/10 hover:bg-indigo-600 hover:text-white text-indigo-700 dark:text-indigo-300 px-2.5 py-1 text-xs font-mono font-semibold transition"
+                  className="inline-flex items-center gap-1 rounded-xl border border-primary/25 bg-primary/10 hover:bg-primary hover:text-primary-foreground text-primary px-2.5 py-1 sm:px-3 sm:py-1.5 text-xs font-semibold transition whitespace-nowrap"
                   data-testid={`link-study-slot-${slot.id}`}
                 >
                   <span>Start</span>
@@ -460,7 +462,7 @@ export function DailyPlanCard({
             </div>
 
             {/* Attached Resources directly inside the task */}
-            <div className="pl-7 mt-2">
+            <div className="pl-6 sm:pl-7 mt-1.5 sm:mt-2">
               <TaskAttachedResources
                 slot={slot}
                 onOpenNotes={(res) => handleOpenResource(res)}

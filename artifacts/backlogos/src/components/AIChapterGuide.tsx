@@ -42,7 +42,7 @@ const QUICK_PROMPTS = [
 
 function getInstantCuratedKnowledge(subject: string, chapter: string, tabOrQuery: string): string {
   if (tabOrQuery === 'formulas') {
-    return `### ⚡ High-Yield Formula Sheet: ${chapter} (${subject})
+    return `### High-Yield Formula Sheet: ${chapter} (${subject})
 
 * **Core Governing Equations**:
   * Check dimensional equality across all terms ($[M^a L^b T^c]$) before computing.
@@ -58,7 +58,7 @@ function getInstantCuratedKnowledge(subject: string, chapter: string, tabOrQuery
   }
 
   if (tabOrQuery === 'pyq_concepts') {
-    return `### 🎯 Top 3 PYQ Exam Archetypes: ${chapter}
+    return `### Top 3 PYQ Exam Archetypes: ${chapter}
 
 1. **Multi-Stage Parameter Chaining**:
    * *Exam Pattern*: Examiners rarely test single-step direct substitution. You must compute an intermediate parameter (e.g. time $t$, normal force $N$, or moles $n$) from equation 1, then feed it into equation 2.
@@ -72,14 +72,14 @@ function getInstantCuratedKnowledge(subject: string, chapter: string, tabOrQuery
 
   const q = (tabOrQuery || '').toLowerCase();
   if (q.includes('hi') || q.includes('hello') || q.includes('hey')) {
-    return `👋 **Hey! I'm Bax**, your personal CBSE study mentor for **${chapter}** (${subject}).
+    return `**Hey! I'm Bax**, your personal CBSE study mentor for **${chapter}** (${subject}).
 
 Ask me any concept doubt, derivation shortcut, formula explanation, or exam trap!
-* 🎯 Tap *"3 Most Repeated PYQs"* above to see what board examiners love asking.
-* ⚡ Or type any specific question like *"Why is this formula applicable?"* or *"Explain step by step"*.`;
+* Tap *"3 Most Repeated PYQs"* above to see what board examiners love asking.
+* Or type any specific question like *"Why is this formula applicable?"* or *"Explain step by step"*.`;
   }
 
-  return `### 💡 Bax Academic Insight: ${chapter} (${subject})
+  return `### Bax Academic Insight: ${chapter} (${subject})
 
 Regarding: *"${tabOrQuery}"*
 
@@ -348,14 +348,14 @@ export function AIChapterGuide({ subject, chapterName }: AIChapterGuideProps) {
                 onClick={() => handlePromptChip(`Derive the main formula in ${chapterName} step by step`)}
                 className="rounded-lg border border-border/60 bg-background/80 px-2.5 py-1 text-xs text-foreground transition hover:border-primary hover:text-primary"
               >
-                ⚡ Derive main formula
+                Derive main formula
               </button>
               <button
                 type="button"
                 onClick={() => handlePromptChip(`Give me 1 challenging numerical problem for ${chapterName} with full solution`)}
                 className="rounded-lg border border-border/60 bg-background/80 px-2.5 py-1 text-xs text-foreground transition hover:border-primary hover:text-primary"
               >
-                📝 1 Practice numerical
+                1 Practice numerical
               </button>
             </div>
           </div>
@@ -391,7 +391,7 @@ export function AIChapterGuide({ subject, chapterName }: AIChapterGuideProps) {
                 onClick={() => handlePromptChip(`Show me an actual past year question trap on ${chapterName} and how to avoid falling for it.`)}
                 className="rounded-lg border border-border/60 bg-background/80 px-2.5 py-1 text-xs text-foreground transition hover:border-primary hover:text-primary"
               >
-                ⚠️ Show tricky past question
+                Show tricky past question
               </button>
             </div>
           </div>

@@ -102,11 +102,11 @@ export function ChapterTopicsInline({
             return (
               <div
                 key={subtopic.id}
-                className={`py-3 first:pt-1.5 last:pb-1.5 transition-colors ${
+                className={`py-2.5 sm:py-3 first:pt-1.5 last:pb-1.5 transition-colors ${
                   isDone ? 'opacity-80' : ''
                 }`}
               >
-                <div className="flex items-start gap-3">
+                <div className="flex items-start gap-2 sm:gap-3">
                   <button
                     type="button"
                     onClick={() => handleToggle(subtopic.id)}
@@ -170,24 +170,24 @@ export function ChapterTopicsInline({
                         </div>
 
                         {subtopic.keyFormula && (
-                          <div className="rounded-lg bg-muted/40 border border-border/70 p-2.5 font-mono text-xs text-indigo-700 dark:text-indigo-300">
-                            <span className="text-[11px] uppercase text-muted-foreground font-sans block mb-0.5 font-medium">
+                          <div className="rounded-lg bg-muted/40 border border-border/70 p-2 sm:p-2.5 font-mono text-[11px] sm:text-xs text-indigo-700 dark:text-indigo-300 overflow-x-auto">
+                            <span className="text-[10px] sm:text-[11px] uppercase text-muted-foreground font-sans block mb-0.5 font-medium">
                               Key Equation
                             </span>
-                            <code>{subtopic.keyFormula}</code>
+                            <code className="break-words">{subtopic.keyFormula}</code>
                           </div>
                         )}
 
                         {subtopic.trapNote && (
-                          <div className="flex items-start gap-2 rounded-lg bg-rose-500/6 border border-rose-500/20 p-2.5 text-xs text-rose-700 dark:text-rose-300 leading-relaxed">
+                          <div className="flex items-start gap-2 rounded-lg bg-rose-500/6 border border-rose-500/20 p-2 sm:p-2.5 text-xs text-rose-700 dark:text-rose-300 leading-relaxed">
                             <AlertTriangle size={14} className="shrink-0 mt-0.5" />
-                            <span>
+                            <span className="min-w-0 break-words">
                               <strong>Exam Trap:</strong> {subtopic.trapNote}
                             </span>
                           </div>
                         )}
 
-                        <div className="pt-1 flex items-center justify-end gap-2">
+                        <div className="pt-1 flex flex-wrap items-center justify-end gap-1.5 sm:gap-2">
                           <button
                             type="button"
                             onClick={() => setActiveVideoTopic(subtopic.title)}
@@ -304,7 +304,7 @@ export function ChapterSubtopicsCard({
   const progressPct = totalCount > 0 ? Math.round((clearedCount / totalCount) * 100) : 0;
 
   return (
-    <div className={`rounded-2xl border border-border bg-card transition-all ${compact ? 'p-4' : 'p-5 sm:p-6'}`}>
+    <div className={`rounded-2xl border border-border bg-card transition-all ${compact ? 'p-3 sm:p-4' : 'p-3.5 sm:p-6'}`}>
       {/* Header */}
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div>

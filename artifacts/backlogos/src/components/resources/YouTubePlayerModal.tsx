@@ -88,7 +88,7 @@ export function YouTubePlayerModal({
       if (onSessionLogged) onSessionLogged(durationMin);
     }
     toast({
-      title: nextCompleted ? 'Marked as Completed! 🎉' : 'Marked as Incomplete',
+      title: nextCompleted ? 'Marked as Completed!' : 'Marked as Incomplete',
       description: nextCompleted
         ? `Logged ${durationMin}m study time to BacklogOS tracking.`
         : 'Status updated.',

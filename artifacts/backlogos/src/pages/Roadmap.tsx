@@ -5,7 +5,6 @@ import {
   Check,
   ChevronDown,
   CircleHelp,
-  Clock,
   Compass,
   Flame,
   Play,
@@ -20,6 +19,7 @@ import {
 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'wouter';
+import { getISTGreeting } from '@/lib/ist-time';
 import {
   buildDefaultPlanName,
   isPlanTaskCompleted,
@@ -299,8 +299,8 @@ function ProgressRing({
     : 'stroke-blue-600';
 
   return (
-    <div className="relative flex h-24 w-24 shrink-0 items-center justify-center">
-      <svg className="h-24 w-24 -rotate-90" viewBox="0 0 88 88" aria-hidden="true">
+    <div className="relative flex h-16 w-16 sm:h-24 sm:w-24 shrink-0 items-center justify-center">
+      <svg className="h-full w-full -rotate-90" viewBox="0 0 88 88" aria-hidden="true">
         <circle
           cx="44"
           cy="44"
@@ -322,10 +322,10 @@ function ProgressRing({
         />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-        <span className="font-mono tabular-nums text-lg font-extrabold text-foreground leading-none">
+        <span className="font-mono tabular-nums text-sm sm:text-lg font-extrabold text-foreground leading-none">
           {progress}%
         </span>
-        <span className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground mt-0.5">
+        <span className="text-[9px] sm:text-[10px] font-mono uppercase tracking-wider text-muted-foreground mt-0.5">
           {allVerified ? 'Mastered' : 'Studied'}
         </span>
       </div>
@@ -380,8 +380,8 @@ function TaskBlock({
       }`}
       data-testid={`task-row-${task.id}`}
     >
-      <div className="flex min-w-0 items-start gap-3 p-4">
-        <label className="flex min-w-0 flex-1 cursor-pointer items-start gap-3">
+      <div className="flex min-w-0 items-start gap-2.5 sm:gap-3 p-3 sm:p-4">
+        <label className="flex min-w-0 flex-1 cursor-pointer items-start gap-2.5 sm:gap-3">
           <input
             type="checkbox"
             checked={done}
@@ -408,24 +408,19 @@ function TaskBlock({
           </div>
 
           <span className="min-w-0 flex-1 space-y-1">
-            <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs">
+            <span className="flex flex-wrap items-center gap-x-1.5 sm:gap-x-2 gap-y-0.5 text-[11px] sm:text-xs">
               <span className={`font-semibold ${kindMeta.labelColor}`}>
                 {kindLabels[task.kind] || kindMeta.typeName}
               </span>
               <span className="text-muted-foreground">·</span>
-              <span className="inline-flex items-center gap-1.5 font-medium text-foreground/80">
+              <span className="inline-flex items-center gap-1 font-medium text-foreground/80">
                 <span className={`h-1.5 w-1.5 rounded-full ${subjectAccent.dot}`} />
                 {task.subject}
-              </span>
-              <span className="text-muted-foreground">·</span>
-              <span className="inline-flex items-center gap-1 font-mono text-xs font-semibold text-foreground/75 tabular-nums">
-                <Clock size={11} className="text-blue-600 dark:text-blue-400" />
-                {task.minutes} min
               </span>
               {topicSummary && topicSummary.total > 0 && (
                 <>
                   <span className="text-muted-foreground">·</span>
-                  <span className="font-mono text-xs text-muted-foreground tabular-nums">
+                  <span className="font-mono text-[11px] sm:text-xs text-muted-foreground tabular-nums">
                     {topicSummary.cleared}/{topicSummary.total} topics
                   </span>
                 </>
@@ -474,7 +469,7 @@ function TaskBlock({
             </span>
 
             <span
-              className={`block text-[15px] font-semibold leading-snug ${
+              className={`block text-[13.5px] sm:text-[15px] font-semibold leading-snug break-words ${
                 done ? 'line-through text-muted-foreground' : 'text-foreground'
               }`}
             >
@@ -483,7 +478,7 @@ function TaskBlock({
           </span>
         </label>
 
-        <div className="flex items-center gap-2 shrink-0 self-start">
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0 self-start">
           {!done && isActiveTask && (
             <Link
               href={`/study?chapter=${chapterId}`}
@@ -498,7 +493,7 @@ function TaskBlock({
             <button
               type="button"
               onClick={onVerifyNow}
-              className="rounded-lg border border-indigo-500/35 bg-indigo-500/8 hover:bg-indigo-500/15 px-3 py-1.5 text-xs font-semibold text-indigo-700 dark:text-indigo-300 transition cursor-pointer whitespace-nowrap"
+              className="hidden sm:inline-flex rounded-lg border border-indigo-500/35 bg-indigo-500/8 hover:bg-indigo-500/15 px-3 py-1.5 text-xs font-semibold text-indigo-700 dark:text-indigo-300 transition cursor-pointer whitespace-nowrap"
               data-testid={`button-verify-task-${task.id}`}
             >
               Verify
@@ -521,14 +516,28 @@ function TaskBlock({
         </div>
       </div>
 
+      {/* Mobile non-cramping quick Verify strip when done & unverified */}
+      {done && !verified && (
+        <div className="px-3 pb-2.5 sm:hidden flex items-center justify-end">
+          <button
+            type="button"
+            onClick={onVerifyNow}
+            className="inline-flex items-center gap-1 rounded-lg border border-indigo-500/35 bg-indigo-500/8 hover:bg-indigo-500/15 px-2.5 py-1 text-[11px] font-semibold text-indigo-700 dark:text-indigo-300 transition cursor-pointer whitespace-nowrap"
+          >
+            <ShieldCheck size={12} />
+            <span>Verify Mastery</span>
+          </button>
+        </div>
+      )}
+
       {expanded && (
         <div className="border-t border-border/60">
-          <div className="px-4 py-3 flex flex-wrap items-center justify-between gap-2 bg-muted/15">
-            <p className="text-[13px] text-foreground/80 leading-relaxed">
+          <div className="px-3 py-2.5 sm:px-4 sm:py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-muted/15">
+            <p className="text-xs sm:text-[13px] text-foreground/80 leading-relaxed break-words">
               {task.detail}
             </p>
             {!done && (
-              <div className="flex items-center gap-2 shrink-0">
+              <div className="flex flex-wrap items-center gap-2 shrink-0">
                 <Link
                   href={`/study?chapter=${chapterId}`}
                   className="sm:hidden inline-flex items-center gap-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 px-2.5 py-1 text-xs font-semibold text-white transition whitespace-nowrap"
@@ -629,10 +638,6 @@ function DayMilestoneCard({
     : totalCount > 0
     ? Math.round((doneCount / totalCount) * 100)
     : 0;
-  const dayTotalMins = dayTasks.reduce((sum, t) => sum + (Number(t.minutes) || 0), 0);
-  const dayRemainingMins = dayTasks
-    .filter((t) => !isPlanTaskCompleted(completed, planId, t.id, allowLegacyUnscoped))
-    .reduce((sum, t) => sum + (Number(t.minutes) || 0), 0);
   const deadlineMs = getDayDeadlineMs(scheduledDate);
   const dayCountdown = formatDayCountdown(deadlineMs - nowMs);
 
@@ -677,11 +682,11 @@ function DayMilestoneCard({
   const secondaryAccent = day.secondarySubject ? getSubjectAccent(day.secondarySubject) : null;
 
   return (
-    <div id={`roadmap-day-${day.day}`} className="relative flex gap-3.5 sm:gap-5">
-      {/* Left Vertical Milestone Rail */}
-      <div className="flex flex-col items-center pt-5">
+    <div id={`roadmap-day-${day.day}`} className="relative flex gap-0 sm:gap-5">
+      {/* Left Vertical Milestone Rail (Desktop/Tablet — hidden on mobile so daily tasks get full width) */}
+      <div className="hidden sm:flex flex-col items-center pt-5">
         <div
-          className={`relative z-10 flex h-9 w-9 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-full border-2 font-mono text-xs font-bold transition-colors ${
+          className={`relative z-10 flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 font-mono text-xs font-bold transition-colors ${
             dayFullyVerified
               ? 'border-indigo-600 bg-indigo-600 text-white'
               : dayComplete || isMergedForwardDay
@@ -715,7 +720,7 @@ function DayMilestoneCard({
 
       {/* Milestone Card */}
       <article
-        className={`flex-1 min-w-0 mb-5 rounded-xl border transition-all duration-150 ${
+        className={`flex-1 min-w-0 mb-3.5 sm:mb-5 rounded-xl border transition-all duration-150 ${
           dayComplete || isMergedForwardDay
             ? 'border-border bg-card/75'
             : isCurrentStop
@@ -729,13 +734,28 @@ function DayMilestoneCard({
         <button
           type="button"
           onClick={() => setOpen((value) => !value)}
-          className="focus-ring flex w-full min-w-0 items-start sm:items-center justify-between gap-4 p-4 sm:p-5 text-left cursor-pointer"
+          className="focus-ring flex w-full min-w-0 items-start sm:items-center justify-between gap-2.5 sm:gap-4 p-3 sm:p-5 text-left cursor-pointer"
           aria-expanded={open}
           data-testid={`button-toggle-day-${day.day}`}
         >
-          <div className="min-w-0 flex-1 space-y-2">
+          <div className="min-w-0 flex-1 space-y-1.5 sm:space-y-2">
             {/* Typographic Metadata Line */}
-            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-xs font-mono">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] sm:text-xs font-mono">
+              <span
+                className={`inline-flex sm:hidden h-5 min-w-5 px-1.5 items-center justify-center rounded-md text-[10px] font-bold ${
+                  dayFullyVerified
+                    ? 'bg-indigo-600 text-white'
+                    : dayComplete || isMergedForwardDay
+                    ? 'bg-blue-600 text-white'
+                    : isCurrentStop
+                    ? 'bg-indigo-600 text-white'
+                    : isMissedDay
+                    ? 'bg-amber-500/20 text-amber-700 dark:text-amber-300'
+                    : 'bg-muted text-foreground'
+                }`}
+              >
+                {dayComplete || isMergedForwardDay ? 'Done' : `D${day.day}`}
+              </span>
               <span
                 className={`font-semibold uppercase tracking-wider ${
                   dayFullyVerified
@@ -770,8 +790,8 @@ function DayMilestoneCard({
                 {isMergedForwardDay
                   ? 'Merged to upcoming days'
                   : dayComplete
-                  ? `${dayTotalMins} min total`
-                  : `${dayRemainingMins} min study left`}
+                  ? `${totalCount} ${totalCount === 1 ? 'block' : 'blocks'} done`
+                  : `${totalCount - doneCount} of ${totalCount} ${totalCount === 1 ? 'block' : 'blocks'} left`}
               </span>
               {!dayComplete && !isMergedForwardDay && (
                 <>
@@ -811,16 +831,16 @@ function DayMilestoneCard({
             </div>
 
             {/* Day Title */}
-            <h2 className="font-display text-base sm:text-lg font-bold tracking-tight text-foreground leading-snug">
+            <h2 className="font-display text-[15px] sm:text-lg font-bold tracking-tight text-foreground leading-snug break-words">
               {day.theme}
             </h2>
 
             {/* Subject Pairing + Progress Bar */}
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-0.5">
-              <div className="flex flex-wrap items-center gap-2 text-[13px]">
+            <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-x-4 gap-y-1.5 sm:gap-y-2 pt-0.5">
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs sm:text-[13px] min-w-0">
                 <span className={`inline-flex items-center gap-1.5 font-medium ${primaryAccent.text}`}>
-                  <span className={`h-2 w-2 rounded-full ${primaryAccent.dot}`} />
-                  <span>
+                  <span className={`h-2 w-2 rounded-full shrink-0 ${primaryAccent.dot}`} />
+                  <span className="break-words">
                     {day.subject}: {day.chapterTitle}
                   </span>
                 </span>
@@ -828,8 +848,8 @@ function DayMilestoneCard({
                   <>
                     <span className="text-muted-foreground">+</span>
                     <span className={`inline-flex items-center gap-1.5 font-medium ${secondaryAccent.text}`}>
-                      <span className={`h-2 w-2 rounded-full ${secondaryAccent.dot}`} />
-                      <span>
+                      <span className={`h-2 w-2 rounded-full shrink-0 ${secondaryAccent.dot}`} />
+                      <span className="break-words">
                         {day.secondarySubject}: {day.secondaryChapterTitle}
                       </span>
                     </span>
@@ -837,8 +857,8 @@ function DayMilestoneCard({
                 )}
               </div>
 
-              <div className="flex items-center gap-2.5 ml-auto shrink-0">
-                <div className="w-24 sm:w-28 h-1.5 rounded-full bg-muted overflow-hidden">
+              <div className="flex items-center justify-between sm:justify-end gap-2.5 sm:ml-auto shrink-0">
+                <div className="flex-1 sm:flex-none sm:w-28 h-1.5 rounded-full bg-muted overflow-hidden">
                   <div
                     className={`h-full rounded-full transition-all duration-300 ${
                       dayFullyVerified
@@ -850,7 +870,7 @@ function DayMilestoneCard({
                     style={{ width: `${dayPercent}%` }}
                   />
                 </div>
-                <span className="font-mono tabular-nums text-xs font-semibold text-foreground/80">
+                <span className="font-mono tabular-nums text-[11px] sm:text-xs font-semibold text-foreground/80">
                   {doneCount}/{totalCount}
                 </span>
               </div>
@@ -859,24 +879,24 @@ function DayMilestoneCard({
 
           <ChevronDown
             size={18}
-            className={`shrink-0 mt-1 sm:mt-0 text-muted-foreground transition-transform duration-150 ${
+            className={`shrink-0 mt-0.5 sm:mt-0 text-muted-foreground transition-transform duration-150 ${
               open ? 'rotate-180 text-foreground' : ''
             }`}
           />
         </button>
 
         {open && (
-          <div className="px-4 pb-5 sm:px-5 sm:pb-6 space-y-4 border-t border-border/70 pt-4 animate-in fade-in duration-150">
+          <div className="px-3 pb-3.5 sm:px-5 sm:pb-6 space-y-3 sm:space-y-4 border-t border-border/70 pt-3 sm:pt-4 animate-in fade-in duration-150">
             {/* Chapter Focus Room Quick Launch Strip */}
-            <div className="flex flex-wrap items-center justify-between gap-2.5">
-              <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 min-w-0">
                 <Link
                   href={`/study?chapter=${day.chapterId}`}
-                  className={`focus-ring inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition hover:opacity-90 ${primaryAccent.chipBg}`}
+                  className={`focus-ring inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 sm:px-3 sm:py-1.5 text-[11px] sm:text-xs font-semibold transition hover:opacity-90 max-w-full ${primaryAccent.chipBg}`}
                   data-testid={`link-study-day-${day.day}`}
                 >
-                  <Play size={11} className="fill-current" />
-                  <span>
+                  <Play size={11} className="fill-current shrink-0" />
+                  <span className="truncate">
                     Study {day.subject}: {day.chapterTitle}
                   </span>
                 </Link>
@@ -886,13 +906,13 @@ function DayMilestoneCard({
                   day.secondaryChapterId !== day.chapterId && (
                     <Link
                       href={`/study?chapter=${day.secondaryChapterId}`}
-                      className={`focus-ring inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition hover:opacity-90 ${
+                      className={`focus-ring inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 sm:px-3 sm:py-1.5 text-[11px] sm:text-xs font-semibold transition hover:opacity-90 max-w-full ${
                         secondaryAccent?.chipBg || 'border-border bg-muted/40 text-foreground'
                       }`}
                       data-testid={`link-secondary-study-day-${day.day}`}
                     >
-                      <Play size={11} className="fill-current" />
-                      <span>
+                      <Play size={11} className="fill-current shrink-0" />
+                      <span className="truncate">
                         Study {day.secondarySubject || 'Next'}: {day.secondaryChapterTitle}
                       </span>
                     </Link>
@@ -900,14 +920,14 @@ function DayMilestoneCard({
               </div>
 
               {day.rhythmBadge && (
-                <span className="text-xs text-muted-foreground font-medium">
+                <span className="text-[11px] sm:text-xs text-muted-foreground font-medium">
                   {day.rhythmBadge}
                 </span>
               )}
             </div>
 
             {/* Merged Recovery Blocks + Topic-by-Topic NCERT Checklist */}
-            <div className="space-y-3">
+            <div className="space-y-2.5 sm:space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-xs">
                   <span className="font-semibold uppercase tracking-wider text-foreground/75">
@@ -961,14 +981,14 @@ function DayMilestoneCard({
                   const isCollapsed = Boolean(collapsedTopics[chapterId]);
 
                   return (
-                    <div className="border-t border-border/60 bg-muted/15 px-4 py-3">
+                    <div className="border-t border-border/60 bg-muted/15 px-3 py-2.5 sm:px-4 sm:py-3">
                       <div className="flex items-center justify-between gap-2">
-                        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-xs">
-                          <span className="font-semibold text-foreground">
+                        <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs min-w-0">
+                          <span className="font-semibold text-foreground break-words">
                             Topics: {chapterTitle}
                           </span>
                           <span className="text-muted-foreground">·</span>
-                          <span className="font-mono text-muted-foreground tabular-nums">
+                          <span className="font-mono text-muted-foreground tabular-nums shrink-0">
                             {counts.cleared}/{counts.total} studied
                           </span>
                         </div>
@@ -980,7 +1000,7 @@ function DayMilestoneCard({
                               [chapterId]: !prev[chapterId],
                             }))
                           }
-                          className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground transition cursor-pointer whitespace-nowrap shrink-0"
+                          className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-[11px] sm:text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground transition cursor-pointer whitespace-nowrap shrink-0"
                         >
                           <span>{isCollapsed ? 'Show topics' : 'Hide topics'}</span>
                           <ChevronDown
@@ -991,7 +1011,7 @@ function DayMilestoneCard({
                       </div>
 
                       {!isCollapsed && (
-                        <div className="mt-2.5">
+                        <div className="mt-2">
                           <ChapterTopicsInline
                             chapterId={chapterId}
                             chapterTitle={chapterTitle}
@@ -1006,7 +1026,7 @@ function DayMilestoneCard({
                 };
 
                 return (
-                  <div className="space-y-3">
+                  <div className="space-y-2.5 sm:space-y-3">
                     {dayTasks.length === 0 ? (
                       <div className="rounded-xl border border-dashed border-border bg-muted/20 p-4 text-[13px] text-muted-foreground flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <span>
@@ -1431,10 +1451,6 @@ export function Roadmap() {
   const remainingDayTasks = currentDayTasks.filter(
     (t) => !isPlanTaskCompleted(completed, plan?.id, t.id, allowLegacyUnscoped)
   );
-  const remainingMinutesToday = remainingDayTasks.reduce(
-    (sum, t) => sum + (Number(t.minutes) || 0),
-    0
-  );
 
   // Resolve each day's scheduled date and detect expired missed windows
   const todayIso = formatIsoDate(new Date(nowMs));
@@ -1552,10 +1568,6 @@ export function Roadmap() {
   const activeTimerRemainingTasks = activeTimerDayTasks.filter(
     (t) => !isPlanTaskCompleted(completed, plan?.id, t.id, allowLegacyUnscoped)
   );
-  const activeTimerRemainingMins = activeTimerRemainingTasks.reduce(
-    (sum, t) => sum + (Number(t.minutes) || 0),
-    0
-  );
   const activeTimerDayCleared =
     activeTimerDayTasks.length > 0 && activeTimerRemainingTasks.length === 0;
   const activeTimerWindowPercent = activeTimerCountdown.expired
@@ -1632,67 +1644,73 @@ export function Roadmap() {
   };
 
   return (
-    <div className="mx-auto max-w-[1360px] px-4 py-6 sm:px-6 lg:px-8 sm:py-8 space-y-6 font-sans animate-page-enter">
+    <div className="mx-auto max-w-[1360px] px-3 py-3.5 sm:px-6 lg:px-8 sm:py-8 space-y-3.5 sm:space-y-6 font-sans animate-page-enter">
       {/* Minimalist Mission Header */}
       <section
-        className={`rounded-2xl border bg-card p-5 sm:p-7 shadow-2xs ${
+        className={`rounded-2xl border bg-card p-3.5 sm:p-7 shadow-2xs ${
           isEmergency ? 'border-rose-500/40' : 'border-border'
         }`}
       >
-        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6 pb-5 border-b border-border/70">
+        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3.5 sm:gap-6 pb-3.5 sm:pb-5 border-b border-border/70">
           {/* Left: Progress Ring + Headline */}
-          <div className="flex flex-col sm:flex-row sm:items-center gap-5">
+          <div className="flex flex-row items-center gap-3 sm:gap-5">
             <ProgressRing
               progress={progress}
               allVerified={allTasks.length > 0 && verifiedCount === allTasks.length}
               isEmergency={isEmergency}
             />
 
-            <div className="space-y-1.5">
-              <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs font-mono">
+            <div className="space-y-1 sm:space-y-1.5 min-w-0 flex-1">
+              <p
+                className="text-[11px] sm:text-xs font-mono text-muted-foreground truncate"
+                data-testid="text-roadmap-ist-greeting"
+              >
+                {getISTGreeting(new Date(nowMs))},{' '}
+                {user?.preferredName || (user?.displayName ? user.displayName.split(' ')[0] : 'Student')} · Own pace
+              </p>
+
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] sm:text-xs font-mono">
                 <span
-                  className="rounded-md border border-indigo-500/25 bg-indigo-500/8 px-2 py-0.5 font-semibold text-indigo-700 dark:text-indigo-300"
+                  className="rounded-md border border-indigo-500/25 bg-indigo-500/8 px-1.5 sm:px-2 py-0.5 font-semibold text-indigo-700 dark:text-indigo-300 truncate max-w-[170px] sm:max-w-none"
                   data-testid="badge-roadmap-plan-name"
                 >
                   {plan.name || buildDefaultPlanName(plan)}
                 </span>
                 <span className={`font-semibold ${isEmergency ? 'text-rose-600' : 'text-blue-700 dark:text-blue-400'}`}>
-                  {isEmergency ? '1-Day Emergency Triage' : `${currentDuration}-Day Recovery Route`}
+                  {isEmergency ? '1D Rescue' : `${currentDuration}D Route`}
                 </span>
-                <span className="text-muted-foreground">·</span>
-                <span className="text-muted-foreground">{plan.board}</span>
-                <span className="text-muted-foreground">·</span>
-                <span className="text-muted-foreground">{plan.goal}</span>
+                <span className="hidden sm:inline text-muted-foreground">·</span>
+                <span className="hidden sm:inline text-muted-foreground">{plan.board}</span>
               </div>
 
-              <h1 className="font-display text-2xl sm:text-[28px] font-bold tracking-tight text-foreground leading-tight">
+              <h1 className="font-display text-[clamp(1.1rem,4.5vw,1.75rem)] font-bold tracking-tight text-foreground leading-tight">
                 {isEmergency
                   ? 'Emergency Triage: High-Yield Finish'
                   : progress === 100
                   ? verifiedCount === allTasks.length
                     ? 'Recovery Route Completed & Verified'
-                    : 'All Study Blocks Checked — Verify Mastery Next'
+                    : 'All Study Blocks Checked — Verify Next'
                   : 'Your Syllabus Recovery Mission'}
               </h1>
 
-              <p className="text-sm text-foreground/75 max-w-3xl leading-relaxed">
-                {plan.coverageNote || 'Every day pairs focused learning and practice sprints so you clear backlog steadily without burnout.'}
+              <p className="hidden sm:block text-sm text-foreground/75 max-w-3xl leading-relaxed">
+                Every day pairs focused learning and practice blocks in prerequisite order so you clear backlog steadily at your own pace.
               </p>
             </div>
           </div>
 
           {/* Right: Plan Controls */}
-          <div className="flex flex-wrap items-center gap-2 text-xs font-medium shrink-0 self-start lg:self-center">
+          <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar sm:flex-wrap text-[11px] sm:text-xs font-medium shrink-0 w-full lg:w-auto pb-0.5">
             <Link
               href="/plans"
-              className="rounded-lg border border-border bg-background px-3 py-2 text-foreground hover:bg-muted transition"
+              className="rounded-lg border border-border bg-background px-2.5 py-1.5 sm:px-3 sm:py-2 text-foreground hover:bg-muted transition whitespace-nowrap shrink-0"
               data-testid="link-roadmap-plans"
             >
               Switch Plan
             </Link>
             <Link
               href="/dashboard"
-              className="rounded-lg border border-border bg-background px-3 py-2 text-foreground hover:bg-muted transition inline-flex items-center gap-1"
+              className="rounded-lg border border-border bg-background px-2.5 py-1.5 sm:px-3 sm:py-2 text-foreground hover:bg-muted transition inline-flex items-center gap-1 whitespace-nowrap shrink-0"
               data-testid="link-roadmap-dashboard"
             >
               <span>Dashboard</span>
@@ -1700,7 +1718,7 @@ export function Roadmap() {
             </Link>
             <Link
               href="/onboarding?reset=true"
-              className="rounded-lg border border-border bg-background px-3 py-2 text-muted-foreground hover:text-foreground hover:bg-muted transition"
+              className="rounded-lg border border-border bg-background px-2.5 py-1.5 sm:px-3 sm:py-2 text-muted-foreground hover:text-foreground hover:bg-muted transition whitespace-nowrap shrink-0"
               data-testid="link-edit-plan"
             >
               Edit Plan
@@ -1708,7 +1726,7 @@ export function Roadmap() {
             <button
               type="button"
               onClick={resetProgress}
-              className="rounded-lg border border-border bg-background px-3 py-2 text-muted-foreground hover:text-foreground hover:bg-muted transition inline-flex items-center gap-1.5 cursor-pointer"
+              className="rounded-lg border border-border bg-background px-2.5 py-1.5 sm:px-3 sm:py-2 text-muted-foreground hover:text-foreground hover:bg-muted transition inline-flex items-center gap-1 cursor-pointer whitespace-nowrap shrink-0"
               data-testid="button-reset-progress"
             >
               <RotateCcw size={12} />
@@ -1717,7 +1735,7 @@ export function Roadmap() {
             <button
               type="button"
               onClick={startOver}
-              className="rounded-lg border border-rose-500/30 bg-rose-500/5 px-3 py-2 text-rose-700 dark:text-rose-400 hover:bg-rose-500/12 transition cursor-pointer"
+              className="rounded-lg border border-rose-500/30 bg-rose-500/5 px-2.5 py-1.5 sm:px-3 sm:py-2 text-rose-700 dark:text-rose-400 hover:bg-rose-500/12 transition cursor-pointer whitespace-nowrap shrink-0"
               data-testid="button-start-over"
             >
               Start over
@@ -1728,13 +1746,13 @@ export function Roadmap() {
         {/* Prominent Current Mission & Next Recommended Action Strip */}
         {currentStopObj && nextObjectiveTask && nextObjectiveCtx && (
           <div
-            className="mt-5 rounded-xl border border-indigo-500/25 bg-indigo-500/[0.03] p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4"
+            className="mt-3 sm:mt-5 rounded-xl border border-indigo-500/25 bg-indigo-500/[0.03] p-3 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-2.5 sm:gap-4"
             data-testid="card-next-mission"
           >
             <div className="space-y-1 min-w-0">
-              <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-xs font-mono">
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] sm:text-xs font-mono">
                 <span className="font-semibold uppercase tracking-wider text-indigo-700 dark:text-indigo-300">
-                  Next Recommended Action · Day {currentStopDay}
+                  Next Action · Day {currentStopDay}
                 </span>
                 <span className="text-muted-foreground">·</span>
                 <span className="text-foreground/80 font-medium">
@@ -1742,33 +1760,33 @@ export function Roadmap() {
                 </span>
                 <span className="text-muted-foreground">·</span>
                 <span className="font-semibold text-blue-700 dark:text-blue-300 tabular-nums">
-                  {remainingMinutesToday > 0
-                    ? `${remainingMinutesToday} min remaining today`
-                    : 'Today’s blocks complete'}
+                  {remainingDayTasks.length > 0
+                    ? `${remainingDayTasks.length} left today`
+                    : 'Today complete'}
                 </span>
               </div>
-              <p className="text-base font-bold text-foreground leading-snug">
+              <p className="text-sm sm:text-base font-bold text-foreground leading-snug break-words">
                 {nextObjectiveTask.label}
               </p>
-              <p className="text-[13px] text-foreground/75 leading-relaxed">
+              <p className="text-xs sm:text-[13px] text-foreground/75 leading-relaxed line-clamp-2 sm:line-clamp-none">
                 {nextObjectiveTask.detail}
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
               <Link
                 href={`/study?chapter=${nextObjectiveCtx.chapterId}`}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 px-4 py-2.5 text-xs font-semibold text-white shadow-xs transition whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 px-3 sm:px-4 py-2 sm:py-2.5 text-xs font-semibold text-white shadow-xs transition whitespace-nowrap"
                 data-testid="button-mission-start-study"
               >
                 <Play size={12} className="fill-current" />
-                <span>Start Objective ({nextObjectiveTask.minutes}m)</span>
+                <span>Start Objective</span>
               </Link>
               {!isPlanTaskCompleted(completed, plan?.id, nextObjectiveTask.id, allowLegacyUnscoped) && (
                 <button
                   type="button"
                   onClick={() => openVerificationGate(currentStopObj, nextObjectiveTask, 'quiz')}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-500/35 bg-card hover:bg-muted px-3.5 py-2.5 text-xs font-semibold text-indigo-700 dark:text-indigo-300 transition cursor-pointer whitespace-nowrap"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-indigo-500/35 bg-card hover:bg-muted px-3 py-2 sm:px-3.5 sm:py-2.5 text-xs font-semibold text-indigo-700 dark:text-indigo-300 transition cursor-pointer whitespace-nowrap"
                   data-testid="button-mission-verify-next"
                 >
                   <ShieldCheck size={13} />
@@ -1780,79 +1798,79 @@ export function Roadmap() {
         )}
 
         {/* Separated Mission Telemetry Tiles */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 py-5 border-b border-border/70">
-          <div className="rounded-xl border border-border bg-background/60 p-3.5">
-            <span className="text-xs font-medium text-muted-foreground flex items-center gap-1.5">
-              <Clock size={13} className="text-blue-600 dark:text-blue-400" />
-              Remaining Today
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3.5 py-3 sm:py-5 border-b border-border/70">
+          <div className="rounded-xl border border-border bg-background/60 p-2.5 sm:p-3.5">
+            <span className="text-[11px] sm:text-xs font-medium text-muted-foreground flex items-center gap-1">
+              <Compass size={12} className="text-blue-600 dark:text-blue-400 shrink-0" />
+              <span className="truncate">Today&apos;s Queue</span>
             </span>
-            <span className="mt-1 block font-mono text-xl font-bold text-foreground tabular-nums">
-              {remainingMinutesToday} min
+            <span className="mt-0.5 sm:mt-1 block font-mono text-base sm:text-xl font-bold text-foreground tabular-nums">
+              {remainingDayTasks.length} {remainingDayTasks.length === 1 ? 'block' : 'blocks'}
             </span>
-            <span className="block text-xs text-muted-foreground tabular-nums">
-              {remainingDayTasks.length} of {currentDayTasks.length} blocks left · {plan.minutesPerDay}m daily pace
+            <span className="block text-[10px] sm:text-xs text-muted-foreground tabular-nums truncate">
+              {remainingDayTasks.length} of {currentDayTasks.length} left
             </span>
           </div>
 
-          <div className="rounded-xl border border-border bg-background/60 p-3.5">
-            <span className="text-xs font-medium text-muted-foreground flex items-center gap-1.5">
-              <Zap size={13} className="text-blue-600 dark:text-blue-400" />
-              Study Clearance
+          <div className="rounded-xl border border-border bg-background/60 p-2.5 sm:p-3.5">
+            <span className="text-[11px] sm:text-xs font-medium text-muted-foreground flex items-center gap-1">
+              <Zap size={12} className="text-blue-600 dark:text-blue-400 shrink-0" />
+              <span className="truncate">Study Clearance</span>
             </span>
-            <span className="mt-1 block font-mono text-xl font-bold text-foreground tabular-nums">
-              {completedCount} / {allTasks.length} blocks
+            <span className="mt-0.5 sm:mt-1 block font-mono text-base sm:text-xl font-bold text-foreground tabular-nums">
+              {completedCount}/{allTasks.length}
             </span>
             <span
-              className="block text-xs text-muted-foreground tabular-nums"
+              className="block text-[10px] sm:text-xs text-muted-foreground tabular-nums truncate"
               data-testid="text-roadmap-cleared-minutes"
             >
-              {progress}% studied · backlog checklist
+              {progress}% studied
             </span>
           </div>
 
-          <div className="rounded-xl border border-border bg-background/60 p-3.5">
-            <span className="text-xs font-medium text-muted-foreground flex items-center gap-1.5">
-              <ShieldCheck size={13} className="text-indigo-600 dark:text-indigo-400" />
-              Verified Mastery
+          <div className="rounded-xl border border-border bg-background/60 p-2.5 sm:p-3.5">
+            <span className="text-[11px] sm:text-xs font-medium text-muted-foreground flex items-center gap-1">
+              <ShieldCheck size={12} className="text-indigo-600 dark:text-indigo-400 shrink-0" />
+              <span className="truncate">Verified Mastery</span>
             </span>
-            <span className="mt-1 block font-mono text-xl font-bold text-foreground tabular-nums">
-              {verifiedCount} / {allTasks.length} blocks
+            <span className="mt-0.5 sm:mt-1 block font-mono text-base sm:text-xl font-bold text-foreground tabular-nums">
+              {verifiedCount}/{allTasks.length}
             </span>
-            <span className="block text-xs text-muted-foreground tabular-nums">
-              {verifiedPercent}% quiz-verified mastery
+            <span className="block text-[10px] sm:text-xs text-muted-foreground tabular-nums truncate">
+              {verifiedPercent}% quiz-verified
             </span>
           </div>
 
-          <div className="rounded-xl border border-border bg-background/60 p-3.5">
-            <span className="text-xs font-medium text-muted-foreground flex items-center gap-1.5">
-              <Target size={13} className="text-violet-600 dark:text-violet-400" />
-              Route Progress
+          <div className="rounded-xl border border-border bg-background/60 p-2.5 sm:p-3.5">
+            <span className="text-[11px] sm:text-xs font-medium text-muted-foreground flex items-center gap-1">
+              <Target size={12} className="text-violet-600 dark:text-violet-400 shrink-0" />
+              <span className="truncate">Route Progress</span>
             </span>
-            <span className="mt-1 block font-mono text-xl font-bold text-foreground tabular-nums">
-              {completedDaysCount} / {planDays.length} days
+            <span className="mt-0.5 sm:mt-1 block font-mono text-base sm:text-xl font-bold text-foreground tabular-nums">
+              {completedDaysCount}/{planDays.length} days
             </span>
-            <span className="block text-xs text-muted-foreground tabular-nums">
-              {selectedChapters.length} chapters queued
+            <span className="block text-[10px] sm:text-xs text-muted-foreground tabular-nums truncate">
+              {selectedChapters.length} chapters
             </span>
           </div>
         </div>
 
         {/* Recovery Horizon Switcher */}
-        <div className="pt-4 space-y-2.5">
+        <div className="pt-3 sm:pt-4 space-y-2">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+            <span className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
               <Calendar size={13} className="text-blue-600 dark:text-blue-400" />
-              Switch Recovery Horizon
+              Switch Horizon
             </span>
-            <span className="text-xs font-mono text-muted-foreground">
-              Active Track:{' '}
+            <span className="text-[11px] sm:text-xs font-mono text-muted-foreground">
+              Active:{' '}
               <strong className="text-foreground">
                 {currentDuration} {currentDuration === 1 ? 'Day' : 'Days'}
               </strong>
             </span>
           </div>
 
-          <div className="flex flex-wrap gap-2">
+          <div className="flex items-center overflow-x-auto no-scrollbar sm:flex-wrap gap-1.5 sm:gap-2 pb-0.5">
             {PLAN_DURATION_OPTIONS.map((opt) => {
               const active = currentDuration === opt.days;
               const isRescue = opt.days === 1;
@@ -1862,14 +1880,14 @@ export function Roadmap() {
                   key={opt.days}
                   type="button"
                   onClick={() => switchPlanDuration(opt.days)}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-mono transition flex items-center gap-1.5 border font-semibold cursor-pointer ${
+                  className={`shrink-0 px-2.5 py-1.5 sm:px-3 rounded-lg text-[11px] sm:text-xs font-mono transition flex items-center gap-1.5 border font-semibold cursor-pointer whitespace-nowrap ${
                     active ? getHorizonActiveStyles(opt.days) : getHorizonStyles(opt.days)
                   }`}
                   data-testid={`button-plan-duration-${opt.days}`}
                 >
                   {isRescue && <ShieldAlert size={12} />}
                   <span>{opt.days}D</span>
-                  <span className="text-[11px] opacity-85 font-normal">· {opt.badge}</span>
+                  <span className="hidden sm:inline text-[11px] opacity-85 font-normal">· {opt.badge}</span>
                 </button>
               );
             })}
@@ -1880,20 +1898,20 @@ export function Roadmap() {
         {(isChapterOverloaded || isRunwayTight) && (
           <div
             data-testid="banner-overload-triage"
-            className="mt-4 rounded-xl border border-amber-500/35 bg-amber-500/8 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+            className="mt-3 sm:mt-4 rounded-xl border border-amber-500/35 bg-amber-500/8 p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3"
           >
-            <div className="flex items-start gap-2.5 text-[13px]">
-              <ShieldAlert size={17} className="text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
-              <div className="space-y-0.5">
+            <div className="flex items-start gap-2 text-xs sm:text-[13px]">
+              <ShieldAlert size={16} className="text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+              <div className="space-y-0.5 min-w-0">
                 <div className="font-semibold text-amber-800 dark:text-amber-300">
-                  Schedule Capacity Check: {selectedChapters.length} chapters queued across a {currentDuration}-day horizon
+                  Schedule Capacity Check: {selectedChapters.length} chapters in {currentDuration}-day horizon
                 </div>
-                <p className="text-xs sm:text-[13px] text-foreground/75 leading-relaxed">
+                <p className="text-[11px] sm:text-[13px] text-foreground/75 leading-relaxed">
                   {isRunwayTight
-                    ? `Your target exam is in ${examDaysLeft} days, which is shorter than this ${currentDuration}-day track. `
+                    ? `Target exam is in ${examDaysLeft} days, shorter than this ${currentDuration}-day track. `
                     : ''}
                   {isChapterOverloaded
-                    ? `To master concepts deeply without rushing, ~${maxComfortableChapters} high-yield chapters fit comfortably in a ${currentDuration}-day track.`
+                    ? `~${maxComfortableChapters} high-yield chapters fit comfortably in a ${currentDuration}-day track.`
                     : ''}
                 </p>
               </div>
@@ -1903,7 +1921,7 @@ export function Roadmap() {
               <button
                 type="button"
                 onClick={applyHighYieldTrim}
-                className="shrink-0 rounded-lg border border-amber-500/40 bg-amber-500/15 hover:bg-amber-500/25 px-3.5 py-2 text-xs font-semibold text-amber-800 dark:text-amber-200 transition cursor-pointer"
+                className="shrink-0 rounded-lg border border-amber-500/40 bg-amber-500/15 hover:bg-amber-500/25 px-3 py-1.5 sm:px-3.5 sm:py-2 text-xs font-semibold text-amber-800 dark:text-amber-200 transition cursor-pointer"
               >
                 Apply 80/20 Trim ({maxComfortableChapters} Units)
               </button>
@@ -2017,15 +2035,15 @@ export function Roadmap() {
       {/* Live Day Window Countdown Timer Above Roadmap */}
       {activeTimerDayObj && (
         <section
-          className="rounded-2xl border border-border bg-card p-4 sm:p-5 shadow-2xs space-y-4"
+          className="rounded-2xl border border-border bg-card p-3.5 sm:p-5 shadow-2xs space-y-2.5 sm:space-y-4"
           data-testid="card-day-timer"
         >
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 sm:gap-4">
             <div className="space-y-1 min-w-0">
-              <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-xs font-mono">
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] sm:text-xs font-mono">
                 <span className="inline-flex items-center gap-1.5 font-semibold uppercase tracking-wider text-indigo-700 dark:text-indigo-300">
                   <Timer size={13} />
-                  <span>Day {activeTimerDayObj.day} Countdown Window</span>
+                  <span>Day {activeTimerDayObj.day} Window</span>
                 </span>
                 <span className="text-muted-foreground">·</span>
                 <span className="text-foreground/80">
@@ -2036,12 +2054,12 @@ export function Roadmap() {
                   {activeTimerDayTasks.length === 0
                     ? 'Merged forward'
                     : activeTimerDayCleared
-                    ? 'All blocks studied'
-                    : `${activeTimerRemainingTasks.length}/${activeTimerDayTasks.length} tasks (${activeTimerRemainingMins}m) left`}
+                    ? 'All studied'
+                    : `${activeTimerRemainingTasks.length}/${activeTimerDayTasks.length} left`}
                 </span>
               </div>
 
-              <p className="text-xs sm:text-[13px] text-muted-foreground leading-relaxed">
+              <p className="hidden sm:block text-[13px] text-muted-foreground leading-relaxed">
                 Miss a task before Day {activeTimerDayObj.day} ends and it merges into Day{' '}
                 {activeTimerDayObj.day + 1}. Miss an entire day and tasks spread gently across multiple upcoming days so tomorrow never gets overloaded.
               </p>
@@ -2049,7 +2067,7 @@ export function Roadmap() {
 
             <div className="flex items-center gap-3 shrink-0">
               <div
-                className={`rounded-xl border px-4 py-2.5 font-mono tabular-nums text-right ${
+                className={`w-full sm:w-auto flex sm:block items-center justify-between rounded-xl border px-3 py-2 sm:px-4 sm:py-2.5 font-mono tabular-nums sm:text-right ${
                   activeTimerDayCleared
                     ? 'border-blue-500/35 bg-blue-500/8 text-blue-700 dark:text-blue-300'
                     : activeTimerCountdown.expired
@@ -2067,7 +2085,7 @@ export function Roadmap() {
                     ? 'Window Ended'
                     : `Time Left · Day ${activeTimerDayObj.day}`}
                 </span>
-                <span className="text-lg sm:text-xl font-extrabold tracking-tight">
+                <span className="text-base sm:text-xl font-extrabold tracking-tight">
                   {activeTimerDayCleared
                     ? 'Complete'
                     : activeTimerCountdown.expired
@@ -2080,7 +2098,7 @@ export function Roadmap() {
             </div>
           </div>
 
-          <div className="space-y-2.5">
+          <div className="space-y-2">
             <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
               <div
                 className={`h-full rounded-full transition-all duration-500 ${
@@ -2095,7 +2113,7 @@ export function Roadmap() {
             </div>
 
             {/* Per-Day Countdown Selector Pills for Day 1, Day 2, Day 3... */}
-            <div className="flex items-center gap-2 overflow-x-auto pb-0.5">
+            <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar pb-0.5">
               {planDays.map((day) => {
                 const dTasks = Array.isArray(day?.tasks) ? day.tasks : [];
                 const dDone =
@@ -2117,7 +2135,7 @@ export function Roadmap() {
                       jumpToDay(day.day);
                     }}
                     data-testid={`button-timer-day-${day.day}`}
-                    className={`shrink-0 flex items-center gap-2 rounded-lg border px-2.5 py-1.5 text-xs font-mono transition cursor-pointer ${
+                    className={`shrink-0 flex items-center gap-1.5 sm:gap-2 rounded-lg border px-2 py-1 sm:px-2.5 sm:py-1.5 text-[11px] sm:text-xs font-mono transition cursor-pointer ${
                       isSelected
                         ? 'border-indigo-600 bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 font-semibold'
                         : dDone || dMergedEmpty
@@ -2128,7 +2146,7 @@ export function Roadmap() {
                     }`}
                   >
                     <span className="font-semibold">Day {day.day}</span>
-                    <span className="text-[11px] opacity-85 tabular-nums">
+                    <span className="text-[10px] sm:text-[11px] opacity-85 tabular-nums">
                       {dMergedEmpty
                         ? '· Merged'
                         : dDone
@@ -2143,15 +2161,15 @@ export function Roadmap() {
             </div>
 
             {hasCarriedForwardState && (
-              <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-amber-500/30 bg-amber-500/6 px-3.5 py-2.5 text-xs">
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-500/30 bg-amber-500/6 px-3 py-2 text-[11px] sm:text-xs">
                 <span className="text-foreground/85 font-medium">
-                  Accidentally carried forward or started past Day 1? Reset your schedule to start fresh on Day 1 today without losing completed work.
+                  Started past Day 1? Reset your schedule to Day 1 today without losing completed work.
                 </span>
                 <button
                   type="button"
                   disabled={rescheduleBusy}
                   onClick={() => void handleRestoreDayOne()}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-amber-500/45 bg-background px-3 py-1.5 text-xs font-semibold text-amber-800 dark:text-amber-300 hover:bg-amber-500/10 transition cursor-pointer disabled:opacity-50 whitespace-nowrap"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-amber-500/45 bg-background px-2.5 py-1 text-[11px] sm:text-xs font-semibold text-amber-800 dark:text-amber-300 hover:bg-amber-500/10 transition cursor-pointer disabled:opacity-50 whitespace-nowrap"
                   data-testid="button-restore-day-1"
                 >
                   <RotateCcw size={12} />
@@ -2164,18 +2182,18 @@ export function Roadmap() {
       )}
 
       {/* Interactive Milestone Jump Strip */}
-      <section className="rounded-xl border border-border bg-card p-4 shadow-2xs">
-        <div className="flex items-center justify-between gap-2 mb-3">
-          <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-            <Compass size={14} className="text-indigo-600 dark:text-indigo-400" />
-            Route Stops — Jump to Any Day
+      <section className="rounded-xl border border-border bg-card p-3 sm:p-4 shadow-2xs">
+        <div className="flex items-center justify-between gap-2 mb-2 sm:mb-3">
+          <span className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+            <Compass size={13} className="text-indigo-600 dark:text-indigo-400" />
+            Jump to Any Day
           </span>
-          <span className="text-xs font-mono text-muted-foreground tabular-nums">
-            {completedCount} of {allTasks.length} studied · {verifiedCount} verified
+          <span className="text-[11px] sm:text-xs font-mono text-muted-foreground tabular-nums">
+            {completedCount}/{allTasks.length} studied · {verifiedCount} verified
           </span>
         </div>
 
-        <div className="flex items-center gap-2 overflow-x-auto pb-1">
+        <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar pb-0.5">
           {planDays.map((day) => {
             const dTasks = Array.isArray(day?.tasks) ? day.tasks : [];
             const done =
@@ -2191,7 +2209,7 @@ export function Roadmap() {
                 key={day.day}
                 type="button"
                 onClick={() => jumpToDay(day.day)}
-                className={`shrink-0 flex items-center gap-2 rounded-lg border px-3 py-2 text-xs font-mono transition cursor-pointer ${
+                className={`shrink-0 flex items-center gap-1.5 sm:gap-2 rounded-lg border px-2.5 py-1.5 sm:px-3 sm:py-2 text-[11px] sm:text-xs font-mono transition cursor-pointer ${
                   done
                     ? 'border-blue-500/35 bg-blue-500/8 text-blue-700 dark:text-blue-300 font-semibold'
                     : isCurrent
@@ -2204,7 +2222,7 @@ export function Roadmap() {
                 }`}
               >
                 <span
-                  className={`flex h-5 w-5 items-center justify-center rounded-full text-[11px] font-bold ${
+                  className={`flex h-4 w-4 sm:h-5 sm:w-5 items-center justify-center rounded-full text-[10px] sm:text-[11px] font-bold ${
                     done
                       ? 'bg-blue-600 text-white'
                       : isCurrent
@@ -2214,9 +2232,9 @@ export function Roadmap() {
                       : 'bg-muted text-foreground'
                   }`}
                 >
-                  {done ? <Check size={11} strokeWidth={3} /> : day.day}
+                  {done ? <Check size={10} strokeWidth={3} /> : day.day}
                 </span>
-                <span className="truncate max-w-[125px]">
+                <span className="truncate max-w-[115px] sm:max-w-[125px]">
                   Day {day.day} · {(day.subject || 'Core').slice(0, 4)}
                 </span>
               </button>
@@ -2226,7 +2244,7 @@ export function Roadmap() {
       </section>
 
       {/* Main Connected Vertical Journey + Sticky Mission Guide */}
-      <div className="grid gap-7 lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
+      <div className="grid gap-4 sm:gap-7 lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
         <div className="min-w-0">
           {planDays.map((day, idx) => (
             <DayMilestoneCard
@@ -2261,7 +2279,7 @@ export function Roadmap() {
         </div>
 
         {/* Sticky Sidebar: Study vs Mastery + Route Units */}
-        <aside className="space-y-5 lg:sticky lg:top-20 font-sans">
+        <aside className="space-y-3.5 sm:space-y-5 lg:sticky lg:top-20 font-sans">
           <BaxContextualSlot
             slot="recovery_route"
             size="md"
@@ -2290,7 +2308,7 @@ export function Roadmap() {
           />
 
           <section
-            className="rounded-xl border border-border bg-card p-5 space-y-4 shadow-2xs"
+            className="rounded-xl border border-border bg-card p-3.5 sm:p-5 space-y-3 sm:space-y-4 shadow-2xs"
             data-testid="card-progress"
           >
             <div className="flex items-center justify-between border-b border-border pb-3">
@@ -2298,7 +2316,7 @@ export function Roadmap() {
                 <span className="text-xs font-medium text-muted-foreground block">
                   Study Clearance
                 </span>
-                <span className="font-mono tabular-nums text-2xl font-extrabold text-foreground">
+                <span className="font-mono tabular-nums text-xl sm:text-2xl font-extrabold text-foreground">
                   {progress}%
                 </span>
               </div>
@@ -2345,7 +2363,7 @@ export function Roadmap() {
           </section>
 
           {/* Queued Chapters with Separate Mastery Status */}
-          <section className="rounded-xl border border-border bg-card p-5 space-y-3 shadow-2xs">
+          <section className="rounded-xl border border-border bg-card p-3.5 sm:p-5 space-y-2.5 sm:space-y-3 shadow-2xs">
             <div className="flex items-center justify-between">
               <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                 Units on This Route ({selectedChapters.length})
@@ -2389,11 +2407,11 @@ export function Roadmap() {
           </section>
 
           {/* Ordering Logic */}
-          <section className="rounded-xl border border-border bg-card p-5 space-y-1.5 shadow-2xs">
+          <section className="rounded-xl border border-border bg-card p-3.5 sm:p-5 space-y-1.5 shadow-2xs">
             <span className="text-xs font-semibold uppercase tracking-wider text-indigo-700 dark:text-indigo-300 block">
               Why This Sequence Works
             </span>
-            <p className="text-[13px] text-foreground/80 leading-relaxed">{plan.orderReason}</p>
+            <p className="text-xs sm:text-[13px] text-foreground/80 leading-relaxed">{plan.orderReason}</p>
           </section>
         </aside>
       </div>
@@ -2404,17 +2422,17 @@ export function Roadmap() {
           role="dialog"
           aria-modal="true"
           aria-label="Verify understanding before checking off"
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-background/80 backdrop-blur-sm animate-in fade-in duration-150"
+          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-background/80 backdrop-blur-sm animate-in fade-in duration-150"
           data-testid="modal-verify-before-tick"
         >
-          <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-2xl space-y-5">
-            <div className="flex items-start justify-between gap-3 border-b border-border pb-4">
+          <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl border border-border bg-card p-4 sm:p-6 shadow-2xl space-y-4 sm:space-y-5">
+            <div className="flex items-start justify-between gap-3 border-b border-border pb-3 sm:pb-4">
               <div className="space-y-1 min-w-0">
                 <span className="inline-flex items-center gap-1.5 text-[11px] font-mono font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
                   <ShieldCheck size={13} />
                   Verify Before Checking Off
                 </span>
-                <h3 className="font-display text-lg sm:text-xl font-bold text-foreground truncate">
+                <h3 className="font-display text-base sm:text-xl font-bold text-foreground line-clamp-2 sm:truncate">
                   {verifyModal.task.label}
                 </h3>
                 <p className="text-xs font-mono text-muted-foreground">

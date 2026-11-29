@@ -1,17 +1,13 @@
 import { useState, useEffect } from 'react';
 import { useLocation, Link } from 'wouter';
 import { useAuth } from '@/lib/auth-context';
-import { readPlan } from '@/lib/storage';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
   CheckCircle2,
   ShieldCheck,
-  Database,
   ArrowRight,
-  Sparkles,
   Loader2,
-  Check,
   Mail,
   Lock,
   KeyRound,
@@ -24,9 +20,6 @@ export function Login() {
   const [location, setLocation] = useLocation();
   const {
     user,
-    hydratedUserId,
-    syncStatus,
-    activePlan,
     savedAccounts,
     signInWithEmail,
     signUpWithEmail,
@@ -34,7 +27,6 @@ export function Login() {
     updatePassword,
     signInWithGoogleOAuth,
     signInWithGoogle,
-    signOut,
   } = useAuth();
 
   const [activeTab, setActiveTab] = useState<'email' | 'google'>('email');
@@ -64,7 +56,7 @@ export function Login() {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
-  const getPostLoginDestination = (signedInUser?: any): string => {
+  const getPostLoginDestination = (): string => {
     if (typeof window !== 'undefined') {
       const redirectParam = new URLSearchParams(window.location.search).get('redirect');
       if (
@@ -76,13 +68,7 @@ export function Login() {
         return redirectParam;
       }
     }
-    const targetUid = signedInUser?.uid || user?.uid;
-    const hasExistingPlan = Boolean(activePlan || (targetUid && readPlan(targetUid)));
-    const hasOnboarded = Boolean(signedInUser?.onboardingCompleted || user?.onboardingCompleted);
-    if (syncStatus === 'error') {
-      return '/dashboard';
-    }
-    return hasExistingPlan || hasOnboarded ? '/dashboard' : '/onboarding';
+    return '/home';
   };
 
   // Check URL query parameters and paths
@@ -111,24 +97,13 @@ export function Login() {
     }
   }, [location]);
 
-  // Wait for cloud profile/plan sync + guest migration to settle for this exact user before routing
+  // Redirect automatically to /dashboard (or requested redirect) immediately upon sign-in
   useEffect(() => {
-    if (
-      user &&
-      !user.isGuest &&
-      !isResettingPassword &&
-      hydratedUserId === user.uid &&
-      syncStatus !== 'syncing'
-    ) {
+    if (user && !user.isGuest && !isResettingPassword) {
       notifyLoginSuccess(user);
-      const destination = getPostLoginDestination(user);
-      const timer = setTimeout(() => {
-        setLocation(destination);
-      }, 900);
-      return () => clearTimeout(timer);
+      setLocation(getPostLoginDestination());
     }
-    return undefined;
-  }, [user, hydratedUserId, syncStatus, activePlan, isResettingPassword, setLocation]);
+  }, [user, isResettingPassword, setLocation]);
 
   const notifyLoginSuccess = (signedInUser?: any) => {
     if (typeof window !== 'undefined') {
@@ -172,11 +147,8 @@ export function Login() {
         setLoading(true);
         const res = await updatePassword(newPassword);
         if (res.success) {
-          setSuccessMessage('Password updated successfully! Redirecting...');
-          setTimeout(() => {
-            setIsResettingPassword(false);
-            setLocation('/onboarding');
-          }, 1200);
+          setIsResettingPassword(false);
+          setLocation('/home');
         } else {
           setErrorMessage(res.error || 'Password update failed.');
         }
@@ -223,8 +195,8 @@ export function Login() {
           if (res.needsEmailVerification) {
             setSuccessMessage(`Verification email sent to ${email.trim()}. Please confirm your email.`);
           } else {
-            setSuccessMessage('Account created successfully!');
-            setTimeout(() => setLocation(getPostLoginDestination()), 800);
+            notifyLoginSuccess(user);
+            setLocation(getPostLoginDestination());
           }
         } else {
           setErrorMessage(res.error || 'Registration failed.');
@@ -233,13 +205,7 @@ export function Login() {
         const res = await signInWithEmail(email.trim(), password);
         if (res.success) {
           notifyLoginSuccess(res.user);
-          const nextDest = getPostLoginDestination(res.user);
-          setSuccessMessage(
-            nextDest === '/dashboard'
-              ? 'Signed in! Opening your recovery dashboard...'
-              : 'Signed in successfully! Opening student setup...'
-          );
-          setTimeout(() => setLocation(nextDest), 600);
+          setLocation(getPostLoginDestination());
         } else {
           setErrorMessage(res.error || 'Invalid email or password.');
         }
@@ -267,6 +233,10 @@ export function Login() {
     }
   };
 
+  if (user && !user.isGuest && !isResettingPassword) {
+    return null;
+  }
+
   return (
     <div className="flex-1 flex flex-col justify-center items-center p-4 sm:p-6 my-6 selection:bg-primary selection:text-primary-foreground font-sans relative">
       {/* Background ambient lighting */}
@@ -276,108 +246,8 @@ export function Login() {
       </div>
 
       <div className="w-full max-w-md rounded-2xl border border-border bg-card shadow-2xl p-6 sm:p-8 backdrop-blur-xl transition-all">
-        {/* SUCCESS STATE — ACCOUNT SIGNED IN */}
-        {user && !user.isGuest ? (
-          <div className="text-center space-y-5 animate-in fade-in zoom-in-95 duration-200">
-            <div className="mx-auto grid h-16 w-16 place-items-center rounded-2xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-500 shadow-md">
-              <CheckCircle2 size={34} />
-            </div>
-
-            <div>
-              <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-600 dark:text-emerald-400 mb-2">
-                <Database size={13} />
-                <span>Account Verified & Active</span>
-              </div>
-              <h1 className="text-xl sm:text-2xl font-bold text-foreground">
-                Welcome, {user.displayName || 'Student'}!
-              </h1>
-              <div className="mt-2.5 flex items-center justify-center gap-3 p-2.5 rounded-xl bg-muted/40 border border-border">
-                {user.photoURL ? (
-                  <img src={user.photoURL} alt="Avatar" className="h-8 w-8 rounded-full object-cover ring-1 ring-border" />
-                ) : (
-                  <div className="h-8 w-8 rounded-full bg-indigo-600/15 text-indigo-600 dark:text-indigo-400 grid place-items-center text-xs font-bold">
-                    {(user.displayName || user.email || 'S').charAt(0).toUpperCase()}
-                  </div>
-                )}
-                <div className="text-left">
-                  <div className="text-xs font-bold text-foreground leading-tight flex items-center gap-1.5">
-                    <span>{user.displayName || 'Student'}</span>
-                    <span className="text-[11px] font-mono text-indigo-600 dark:text-indigo-400">
-                      · Class {user.grade || '11'}
-                    </span>
-                  </div>
-                  <div className="text-[11px] font-mono text-muted-foreground leading-tight">{user.email}</div>
-                </div>
-              </div>
-            </div>
-
-            <div className="rounded-xl border border-border bg-muted/30 p-4 text-left space-y-2">
-              <div className="text-[11px] font-mono font-bold text-foreground uppercase tracking-wider flex items-center gap-1.5">
-                <Sparkles size={13} className="text-primary" />
-                <span>Cloud Storage Active for Your Account</span>
-              </div>
-              <div className="grid grid-cols-2 gap-2 text-xs text-muted-foreground font-sans">
-                <div className="flex items-center gap-2">
-                  <Check size={13} className="text-emerald-500 shrink-0" />
-                  <span>Your backlog plan</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <Check size={13} className="text-emerald-500 shrink-0" />
-                  <span>Syllabus checklist</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <Check size={13} className="text-emerald-500 shrink-0" />
-                  <span>Focus session hours</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <Check size={13} className="text-emerald-500 shrink-0" />
-                  <span>XP & daily streaks</span>
-                </div>
-              </div>
-            </div>
-
-            {/* Automatic redirection indicator */}
-            <div className="flex items-center justify-center gap-2 rounded-xl bg-indigo-600/10 border border-indigo-500/20 p-2.5 text-xs text-indigo-600 dark:text-indigo-400 font-mono">
-              <Loader2 size={14} className="animate-spin" />
-              <span>
-                {syncStatus === 'syncing' || hydratedUserId !== user.uid
-                  ? 'Syncing your cloud workspace...'
-                  : getPostLoginDestination(user) === '/dashboard'
-                  ? 'Opening Your Dashboard...'
-                  : 'Opening Student Information Setup...'}
-              </span>
-            </div>
-
-            <div className="flex flex-col gap-2 pt-1">
-              <Button
-                disabled={syncStatus === 'syncing' || hydratedUserId !== user.uid}
-                onClick={() => setLocation(getPostLoginDestination(user))}
-                className="w-full rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-2.5 text-xs shadow-sm transition cursor-pointer disabled:opacity-60"
-              >
-                <span>
-                  {syncStatus === 'syncing' || hydratedUserId !== user.uid
-                    ? 'Syncing Cloud Workspace...'
-                    : getPostLoginDestination(user) === '/dashboard'
-                    ? 'Open Dashboard Now'
-                    : 'Proceed to Student Setup'}
-                </span>
-                <ArrowRight size={14} className="ml-1.5" />
-              </Button>
-            </div>
-
-            <div className="pt-2 text-center">
-              <button
-                type="button"
-                onClick={() => signOut()}
-                className="text-[11px] font-mono text-muted-foreground hover:text-foreground transition underline cursor-pointer"
-              >
-                Sign out or Switch Account
-              </button>
-            </div>
-          </div>
-        ) : (
-          /* AUTHENTICATION FORMS */
-          <div className="space-y-4">
+        {/* AUTHENTICATION FORMS */}
+        <div className="space-y-4">
             {/* Header */}
             <div className="text-center space-y-1.5">
               <div className="mx-auto flex items-center justify-center h-12 w-12 rounded-2xl bg-card border border-border shadow-xs p-2 mb-1">
@@ -703,7 +573,7 @@ export function Login() {
                               await signInWithGoogle(account.email || undefined, account.displayName || undefined);
                               if (isAlreadyActive) {
                                 notifyLoginSuccess(account);
-                                setLocation(getPostLoginDestination(account));
+                                setLocation(getPostLoginDestination());
                               }
                             }}
                             className="w-full flex items-center justify-between p-2.5 hover:bg-muted/60 transition text-left cursor-pointer group"
@@ -759,7 +629,6 @@ export function Login() {
               </Link>
             </div>
           </div>
-        )}
       </div>
     </div>
   );

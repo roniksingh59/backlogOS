@@ -27,7 +27,7 @@ import {
   CheckCircle2,
   Camera,
 } from 'lucide-react';
-import { Link } from 'wouter';
+import { Link, useLocation } from 'wouter';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
@@ -448,6 +448,8 @@ function CuratedResourceCards({
 
 export function AIFloatingCopilot() {
   const { user } = useAuth();
+  const [location] = useLocation();
+  const isPublicPage = location === '/' || location === '/onboarding' || location === '/privacy' || location === '/terms';
   const [isOpen, setIsOpen] = useState(false);
   const [isExpanded, setIsExpanded] = useState(false);
   const [selectedChapterId, setSelectedChapterId] = useState<string>('all-general');
@@ -488,7 +490,7 @@ export function AIFloatingCopilot() {
   const initialGreeting = useMemo<ChatMsg>(() => ({
     id: 'init',
     role: 'assistant',
-    text: `👋 Hi! I'm **Bax**, your personal academic mentor & strategist for **CBSE Class ${grade}**.\n\nI have live visibility into your **${metrics.remainingChapters} pending chapters**, pace (**${finishAnalysis.currentChaptersPerWeek} ch/week**), and connect directly with Google & student community discussions.\n\nAsk me anything:\n• 🚀 **Deep Concepts**: *"What is Inertia?"*, *"Why is entropy increasing?"*, *"Explain p-n junction diode"*.\n• 🎯 **Backlog Clearance**: *"How do I clear 10+ pending chapters without burnout?"*\n• 🎬 **Curate Lectures & Guides**: *"Curate YouTube playlists and NCERT guides for Kinematics / Chemical Bonding"*\n• 🧠 **Mental Health & Panic**: *"I feel overwhelmed and scared of failing. Help me calm down."*\n• ⏱️ **Daily Action**: *"I only have 2 hours today. What should I study?"*`,
+    text: `Hi! I'm **Bax**, your personal academic mentor & strategist for **CBSE Class ${grade}**.\n\nI have live visibility into your **${metrics.remainingChapters} pending chapters**, pace (**${finishAnalysis.currentChaptersPerWeek} ch/week**), and connect directly with Google & student community discussions.\n\nAsk me anything:\n• **Deep Concepts**: *"What is Inertia?"*, *"Why is entropy increasing?"*, *"Explain p-n junction diode"*.\n• **Backlog Clearance**: *"How do I clear 10+ pending chapters without burnout?"*\n• **Curate Lectures & Guides**: *"Curate YouTube playlists and NCERT guides for Kinematics / Chemical Bonding"*\n• **Mental Health & Panic**: *"I feel overwhelmed and scared of failing. Help me calm down."*\n• **Daily Action**: *"I only have 2 hours today. What should I study?"*`,
     time: 'Just now',
   }), [grade, metrics.remainingChapters, finishAnalysis.currentChaptersPerWeek]);
 
@@ -613,14 +615,14 @@ export function AIFloatingCopilot() {
       let fallbackContent = '';
 
       if (lower.includes('inertia') || lower.includes('first law')) {
-        fallbackContent = `### 🚀 Deep Conceptual Masterclass: What is Inertia? (Physics)
+        fallbackContent = `### Deep Conceptual Masterclass: What is Inertia? (Physics)
 
-#### 1. 🌟 The "Aha!" Mental Model (Physical Intuition)
+#### 1. The "Aha!" Mental Model (Physical Intuition)
 Imagine you are standing on a moving bus cruising at 40 km/h. Suddenly, the driver slams on the brakes. What happens? **Your upper body lurches forward.**
 Why? No invisible force pushed you forward! Your body was happily travelling at 40 km/h with the bus. The bus stopped because of the friction on its brakes, but **your upper body simply wanted to keep doing what it was already doing.**
 * **Core Definition**: Inertia is the inherent laziness or stubbornness of matter. An object **naturally resists any change to its state of rest or uniform motion in a straight line**.
 
-#### 2. 📐 Scientific & Mathematical Rigor (NCERT & CBSE)
+#### 2. Scientific & Mathematical Rigor (NCERT & CBSE)
 * **Galileo's Inclined Plane Insight**: Galileo rolled a marble down a frictionless slope. He noticed it climbs to the exact same height on the opposite slope. If the second slope is made horizontal, the marble **never stops — it moves forever at constant velocity**.
 * **Newton's 1st Law (The Law of Inertia)**:
   $$\\sum \\vec{F}_{net} = 0 \\implies \\frac{d\\vec{v}}{dt} = 0 \\implies \\vec{v} = \\text{constant}$$
@@ -630,7 +632,7 @@ Why? No invisible force pushed you forward! Your body was happily travelling at 
 * **Rotational Inertia (Moment of Inertia $I$)**:
   In rotational mechanics, mass *distribution* matters: $I = \\int r^2 dm$.
 
-#### 3. 🔍 The 3 Classic Types (With Real Exam Scenarios)
+#### 3. The 3 Classic Types (With Real Exam Scenarios)
 1. **Inertia of Rest**:
    * *Example*: Dust separates when beating a rug with a stick (rug moves, dust remains at rest).
 2. **Inertia of Motion**:
@@ -638,40 +640,40 @@ Why? No invisible force pushed you forward! Your body was happily travelling at 
 3. **Inertia of Direction**:
    * *Example*: Mud flying off a spinning bicycle tyre flies off **tangentially**.
 
-#### 4. ⚠️ The #1 Exam Setter Trap & Misconception
-* ❌ **Fatal Trap**: *"Inertia is a force that pushes you forward in a braking car."*
-* ✅ **Board Truth**: **Inertia is NOT a force.** Inertia is an intrinsic *property* of mass. There is zero forward force acting on you when the car brakes. It is simply the *absence* of a stopping force on your torso!`;
+#### 4. The #1 Exam Setter Trap & Misconception
+* **Fatal Trap**: *"Inertia is a force that pushes you forward in a braking car."*
+* **Board Truth**: **Inertia is NOT a force.** Inertia is an intrinsic *property* of mass. There is zero forward force acting on you when the car brakes. It is simply the *absence* of a stopping force on your torso!`;
       } else if (lower.includes('clear backlog') || lower.includes('how to clear') || lower.includes('huge backlog') || lower.includes('backlog strategy')) {
-        fallbackContent = `### 🎯 The Battle-Tested Backlog Clearance Protocol
+        fallbackContent = `### The Battle-Tested Backlog Clearance Protocol
 *(From r/CBSE & r/JEENEETards Topper Debriefs + Cognitive Science)*
 
 You have **${metrics.remainingChapters} pending chapters** across your backlog. Here is the 4-step framework:
 
-1. 🚦 **The Strict 3-Tier Triage**:
+1. **The Strict 3-Tier Triage**:
    * **Tier 1 (Prerequisites)**: Vectors, Mole Concept, Basic Math (must clear first).
    * **Tier 2 (High-Yield Standalones)**: Modern Physics, Coordination Compounds, Matrices.
    * **Tier 3 (Rote Memory)**: Save for speed drills closer to exams.
-2. ⚡ **The Minimum Viable Chapter (MVC)**:
+2. **The Minimum Viable Chapter (MVC)**:
    * Aiming for solid 70% core mastery today beats waiting weeks for perfection. Focus on NCERT in-text solved examples + 10-year PYQ archetypes.
-3. 🧠 **The Non-Zero Day Rule**:
+3. **The Non-Zero Day Rule**:
    * Doing two 25-minute Pomodoro sprints today on **${activeChapters[0] || 'your core topic'}** destroys paralysis.`;
       } else if (lower.includes('stress') || lower.includes('anxiety') || lower.includes('scared') || lower.includes('fail') || lower.includes('pressure') || lower.includes('panic') || lower.includes('give up')) {
-        fallbackContent = `### 🧠 Honest Mental Reset: You Are Not Broken, You Are Overloaded
+        fallbackContent = `### Honest Mental Reset: You Are Not Broken, You Are Overloaded
 
 Take a slow breath in... and let it out.
 
-1. 🪞 **The Community Truth (r/CBSE & r/JEENEETards)**:
+1. **The Community Truth (r/CBSE & r/JEENEETards)**:
    * Over **85% of Class 10/11/12 students are privately panicking** about their backlogs right now. People only post when they win; nobody posts pictures of crying over HC Verma at 2 AM. You are completely normal.
-2. 🧬 **The Freeze Mode**:
+2. **The Freeze Mode**:
    * Your brain's amygdala treats an unfinished backlog as a survival threat, causing paralysis. You aren't lazy — your nervous system is exhausted.
-3. 🛡️ **Actionable Grounding Steps**:
+3. **Actionable Grounding Steps**:
    * **The 5-Minute Rule**: Just open NCERT and read 1 page for 5 minutes.
    * **Exams Measure Technique, Not Your Human Worth**.
    * **Sleep is Non-Negotiable**: Sleep consolidates memory in the hippocampus; without it, retention drops 40%.`;
       } else if (lower.includes('study') || lower.includes('hour') || lower.includes('plan') || lower.includes('today')) {
-        fallbackContent = `### 🎯 Targeted Study Plan for Today:\nYou have **${metrics.remainingChapters} chapters pending** across your backlog.\n\n1. ⚡ **${activeChapters[0] || 'Primary Focus Topic'}** (50 mins)\n   * Focus on clearing core concept bottlenecks and standard NCERT examples.\n2. 🧪 **${activeChapters[1] || 'Secondary Core Topic'}** (40 mins)\n   * Master governing definitions and solve 1 previous year question.\n3. 🔄 **Spaced Retrieval** (25 mins)\n   * Practice active recall without looking at notes.\n\n*Current pace: ${finishAnalysis.currentChaptersPerWeek} ch/week · Exam runway: ${finishAnalysis.daysToExam} days.*`;
+        fallbackContent = `### Targeted Study Plan for Today:\nYou have **${metrics.remainingChapters} chapters pending** across your backlog.\n\n1. **${activeChapters[0] || 'Primary Focus Topic'}** (50 mins)\n   * Focus on clearing core concept bottlenecks and standard NCERT examples.\n2. **${activeChapters[1] || 'Secondary Core Topic'}** (40 mins)\n   * Master governing definitions and solve 1 previous year question.\n3. **Spaced Retrieval** (25 mins)\n   * Practice active recall without looking at notes.\n\n*Current pace: ${finishAnalysis.currentChaptersPerWeek} ch/week · Exam runway: ${finishAnalysis.daysToExam} days.*`;
       } else {
-        fallbackContent = `### 💡 Academic Insight: ${selectedChapter?.title || 'Backlog Priority'}\nRegarding: *"${queryText}"*\n\n1. Review the core NCERT definitions and boundary conditions.\n2. Note standard formulas with SI units.\n3. Solve 3 representative previous-year problems to test retention.\n\n*You have ${metrics.remainingChapters} chapters left in your backlog — 1 focused session today keeps you on track!*`;
+        fallbackContent = `### Academic Insight: ${selectedChapter?.title || 'Backlog Priority'}\nRegarding: *"${queryText}"*\n\n1. Review the core NCERT definitions and boundary conditions.\n2. Note standard formulas with SI units.\n3. Solve 3 representative previous-year problems to test retention.\n\n*You have ${metrics.remainingChapters} chapters left in your backlog — 1 focused session today keeps you on track!*`;
       }
 
       setMessages((prev) => [
@@ -690,7 +692,7 @@ Take a slow breath in... and let it out.
         {
           id: 'ai_' + Date.now(),
           role: 'assistant',
-          text: `### 🎯 BacklogOS Recommendation:\nYou have **${metrics.remainingChapters} chapters pending** across active topics.\n\n* Tackle **${activeChapters[0] || 'your #1 priority chapter'}** next.\n* Complete one 25-minute Pomodoro sprint to maintain velocity.\n* Current completion pace: **${finishAnalysis.currentChaptersPerWeek} ch/week**.`,
+          text: `### BacklogOS Recommendation:\nYou have **${metrics.remainingChapters} chapters pending** across active topics.\n\n* Tackle **${activeChapters[0] || 'your #1 priority chapter'}** next.\n* Complete one 25-minute Pomodoro sprint to maintain velocity.\n* Current completion pace: **${finishAnalysis.currentChaptersPerWeek} ch/week**.`,
           time: 'Just now',
           isError: true,
         },
@@ -733,7 +735,7 @@ Take a slow breath in... and let it out.
         <button
           type="button"
           onClick={() => setIsOpen(true)}
-          className="focus-ring fixed bottom-20 lg:bottom-6 right-4 sm:right-6 z-40 flex items-center gap-2 overflow-visible rounded-full border border-indigo-400/50 bg-gradient-to-r from-indigo-600 to-sky-600 text-white pl-2 pr-4 py-1.5 text-xs font-mono font-bold shadow-lg hover:shadow-indigo-500/30 transition-all duration-200 btn-press hover:scale-105 group cursor-pointer"
+          className={`focus-ring fixed ${isPublicPage ? 'bottom-3.5 sm:bottom-6' : 'bottom-20 lg:bottom-6'} right-3 sm:right-6 z-40 flex items-center gap-1.5 sm:gap-2 overflow-visible rounded-full border border-indigo-400/50 bg-gradient-to-r from-indigo-600 to-sky-600 text-white pl-1.5 pr-3 py-1 sm:pl-2 sm:pr-4 sm:py-1.5 text-[11px] sm:text-xs font-mono font-bold shadow-lg hover:shadow-indigo-500/30 transition-all duration-200 btn-press hover:scale-105 group cursor-pointer`}
           aria-label="Open Ask Bax AI Copilot"
           data-testid="button-floating-bax"
         >
@@ -742,7 +744,7 @@ Take a slow breath in... and let it out.
             pose={baxPose}
             size="xs"
             showBubble={false}
-            className="-my-2 -ml-1 scale-125"
+            className="-my-2 -ml-1 scale-110 sm:scale-125"
             data-testid="bax-launcher-mascot"
           />
           <span className="font-sans font-bold">Ask Bax</span>
@@ -752,7 +754,7 @@ Take a slow breath in... and let it out.
       {/* Floating Chat Window */}
       {isOpen && (
         <div
-          className={`fixed bottom-20 lg:bottom-6 right-3 sm:right-6 z-50 flex h-[min(580px,calc(100dvh-100px))] flex-col overflow-hidden rounded-2xl border border-indigo-500/30 bg-card/95 backdrop-blur-xl shadow-2xl transition-all duration-200 animate-in fade-in zoom-in-95 font-sans ${
+          className={`fixed ${isPublicPage ? 'bottom-3.5 sm:bottom-6' : 'bottom-20 lg:bottom-6'} right-3 sm:right-6 z-50 flex h-[min(580px,calc(100dvh-100px))] flex-col overflow-hidden rounded-2xl border border-indigo-500/30 bg-card/95 backdrop-blur-xl shadow-2xl transition-all duration-200 animate-in fade-in zoom-in-95 font-sans ${
             isExpanded
               ? 'w-[calc(100vw-1.5rem)] sm:w-[94vw] max-w-[640px]'
               : 'w-[calc(100vw-1.5rem)] sm:w-[92vw] max-w-[420px]'
@@ -989,7 +991,7 @@ Take a slow breath in... and let it out.
             >
               <Youtube size={12} className="text-red-500 group-hover:scale-110 transition-transform" />
               <Sparkles size={10} className="text-amber-400" />
-              <span>🎬 Curate Lectures &amp; Guides</span>
+              <span>Curate Lectures &amp; Guides</span>
             </button>
             <button
               type="button"
@@ -999,7 +1001,7 @@ Take a slow breath in... and let it out.
               className="shrink-0 inline-flex items-center gap-1.5 rounded-md border border-sky-400/40 bg-sky-500/10 hover:bg-sky-500/20 px-2.5 py-1 text-sky-600 dark:text-sky-300 font-bold transition shadow-2xs cursor-pointer group"
             >
               <Camera size={12} className="text-sky-500 group-hover:scale-110 transition-transform" />
-              <span>📷 Scan Sum Photo</span>
+              <span>Scan Sum Photo</span>
             </button>
             <button
               type="button"

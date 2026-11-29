@@ -16,6 +16,7 @@ import {
   GraduationCap,
   ExternalLink,
 } from 'lucide-react';
+import { useLocation } from 'wouter';
 import { useAuth, type AuthErrorInfo } from '@/lib/auth-context';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -27,6 +28,7 @@ interface AuthModalProps {
 }
 
 export function AuthModal({ isOpen, onClose, initialTab = 'email' }: AuthModalProps) {
+  const [location, setLocation] = useLocation();
   const {
     user,
     authError,
@@ -67,12 +69,19 @@ export function AuthModal({ isOpen, onClose, initialTab = 'email' }: AuthModalPr
     }
   }, [isOpen, initialTab]);
 
-  // Close modal when user signs in to full account
+  const redirectAfterSignIn = () => {
+    onClose();
+    if (['/', '/login', '/signin', '/signup', '/register', '/auth'].includes(location)) {
+      setLocation('/home');
+    }
+  };
+
+  // Close modal and open dashboard when user signs in to full account
   useEffect(() => {
     if (user && !user.isGuest && isOpen) {
-      onClose();
+      redirectAfterSignIn();
     }
-  }, [user, isOpen, onClose]);
+  }, [user, isOpen]);
 
   // Clean error messages on tab switch
   const handleTabSwitch = (tab: 'email' | 'google' | 'guest') => {
@@ -130,8 +139,7 @@ export function AuthModal({ isOpen, onClose, initialTab = 'email' }: AuthModalPr
             setEmailVerificationNeeded(true);
             setSuccessMessage(`Confirmation link sent to ${email.trim()}. Please verify your email to log in.`);
           } else {
-            setSuccessMessage('Student account registered successfully!');
-            onClose();
+            redirectAfterSignIn();
           }
         } else {
           setErrorMessage(res.error || 'Registration failed.');
@@ -139,7 +147,7 @@ export function AuthModal({ isOpen, onClose, initialTab = 'email' }: AuthModalPr
       } else {
         const res = await signInWithEmail(email.trim(), password);
         if (res.success) {
-          onClose();
+          redirectAfterSignIn();
         } else {
           setErrorMessage(res.error || 'Invalid email or password.');
         }

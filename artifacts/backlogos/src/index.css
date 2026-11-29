@@ -67,66 +67,81 @@
   --radius-xl: 10px;
 }
 
-/* LIGHT MODE - Authoritative EdTech Academic White & Indigo Slate */
+/* LIGHT MODE - Aboard-Inspired Pastel Paper Notebook on White Desk */
 :root {
-  --button-outline: rgba(15, 23, 42, 0.08);
-  --badge-outline: rgba(15, 23, 42, 0.06);
+  /* Explicit Aboard Palette Tokens */
+  --color-canvas: #fafafa;
+  --color-pure-white: #ffffff;
+  --color-ink: #262626;
+  --color-graphite: #757577;
+  --color-ash: #aeaeaf;
+  --color-outline: #000000;
+  --color-shadow: #cdcdcd;
+  --color-signal-blue: #008ae8;
+  --color-sky-tint: #e0f2fe;
+  --color-blush: #fbcfe8;
+  --color-lavender-mist: #e6dafd;
+  --color-mint-foam: #b6edee;
+  --color-powder-blue: #afe4ff;
+  --color-butter: #ffe77a;
+
+  --button-outline: rgba(38, 38, 38, 0.08);
+  --badge-outline: rgba(0, 138, 232, 0.14);
   --opaque-button-border-intensity: -8;
 
-  --elevate-1: rgba(15, 23, 42, 0.02);
-  --elevate-2: rgba(15, 23, 42, 0.05);
+  --elevate-1: rgba(38, 38, 38, 0.02);
+  --elevate-2: rgba(38, 38, 38, 0.05);
 
-  --background: 214 30% 98.5%; /* #fafbfe crisp academic paper */
-  --foreground: 222 47% 11%; /* #0f172a deep slate ink */
+  --background: 0 0% 98%; /* #fafafa off-white paper canvas */
+  --foreground: 0 0% 14.9%; /* #262626 softened ink */
 
-  --border: 215 22% 89%; /* #dce3ee clean 1px divider */
+  --border: 0 0% 90.5%; /* crisp soft hairline */
 
-  --card: 0 0% 100%;
-  --card-foreground: 222 47% 11%;
-  --card-border: 215 22% 89%;
+  --card: 0 0% 100%; /* #ffffff pure white product surface */
+  --card-foreground: 0 0% 14.9%;
+  --card-border: 0 0% 91.5%;
 
-  --sidebar: 214 25% 97%;
-  --sidebar-foreground: 222 47% 11%;
-  --sidebar-border: 215 22% 89%;
-  --sidebar-primary: 245 72% 56%;
+  --sidebar: 0 0% 100%;
+  --sidebar-foreground: 0 0% 14.9%;
+  --sidebar-border: 0 0% 91%;
+  --sidebar-primary: 204 100% 45.5%; /* #008ae8 Signal Blue */
   --sidebar-primary-foreground: 0 0% 100%;
-  --sidebar-accent: 220 22% 94%;
-  --sidebar-accent-foreground: 222 47% 11%;
-  --sidebar-ring: 245 72% 56%;
+  --sidebar-accent: 204 94% 94%; /* #e0f2fe Sky Tint */
+  --sidebar-accent-foreground: 204 100% 45.5%;
+  --sidebar-ring: 204 100% 45.5%;
 
   --popover: 0 0% 100%;
-  --popover-foreground: 222 47% 11%;
-  --popover-border: 215 22% 89%;
+  --popover-foreground: 0 0% 14.9%;
+  --popover-border: 0 0% 90.5%;
 
-  /* PW Academic Indigo Primary (WCAG AA >= 5.5:1 with white) */
-  --primary: 245 72% 56%;
+  /* Lone Saturated Brand Voice: Signal Blue #008ae8 */
+  --primary: 204 100% 45.5%;
   --primary-foreground: 0 0% 100%;
 
-  --secondary: 216 24% 94.5%;
-  --secondary-foreground: 222 47% 11%;
+  --secondary: 0 0% 95.5%;
+  --secondary-foreground: 0 0% 14.9%;
 
-  --muted: 216 24% 94.5%;
-  --muted-foreground: 215 16% 42%;
+  --muted: 0 0% 95.5%;
+  --muted-foreground: 240 1.4% 46.3%; /* #757577 Graphite */
 
-  /* Confident EdTech Emerald / Indigo Accent */
-  --accent: 245 72% 56%;
-  --accent-foreground: 0 0% 100%;
+  --accent: 204 94% 94%; /* #e0f2fe Sky Tint */
+  --accent-foreground: 204 100% 45.5%;
 
-  --destructive: 0 72% 51%;
+  --destructive: 0 76% 53%;
   --destructive-foreground: 0 0% 100%;
 
-  --input: 215 20% 86%;
-  --ring: 245 72% 56%;
-  --chart-1: 245 72% 56%;
-  --chart-2: 160 84% 39%;
-  --chart-3: 199 89% 48%;
-  --chart-4: 38 92% 50%;
-  --chart-5: 0 72% 51%;
+  --input: 240 1.5% 84%;
+  --ring: 204 100% 45.5%;
+  --chart-1: 204 100% 45.5%;
+  --chart-2: 158 76% 40%;
+  --chart-3: 263 85% 68%;
+  --chart-4: 48 96% 56%;
+  --chart-5: 330 85% 65%;
 
-  --app-font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
-  --app-font-serif: 'Plus Jakarta Sans', -apple-system, sans-serif;
+  --app-font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --app-font-serif: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --app-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  --radius: 0.5rem;
+  --radius: 0.75rem;
 
   --primary-border: hsl(var(--primary));
   --secondary-border: hsl(var(--secondary));
@@ -135,60 +150,59 @@
   --destructive-border: hsl(var(--destructive));
 }
 
-/* DARK MODE - Focused Late-Night Study Studio */
+/* DARK MODE - Crisp Obsidian Editorial Studio */
 .dark {
-  --button-outline: rgba(255, 255, 255, 0.08);
-  --badge-outline: rgba(255, 255, 255, 0.05);
+  --button-outline: rgba(255, 255, 255, 0.1);
+  --badge-outline: rgba(255, 255, 255, 0.08);
   --opaque-button-border-intensity: 9;
 
-  --elevate-1: rgba(255, 255, 255, 0.02);
-  --elevate-2: rgba(255, 255, 255, 0.05);
+  --elevate-1: rgba(255, 255, 255, 0.03);
+  --elevate-2: rgba(255, 255, 255, 0.06);
 
-  --background: 224 22% 8%; /* #10131a deep study slate */
-  --foreground: 210 25% 96%; /* #f2f5fa crisp chalk white */
+  --background: 222 14% 5%; /* #0b0c0f true obsidian */
+  --foreground: 210 20% 96%; /* #f3f5f8 crisp ink */
 
-  --border: 222 15% 20%; /* #2b3240 subtle hairline */
+  --border: 222 10% 17%; /* #272a32 crisp hairline */
 
-  --card: 224 19% 11.5%; /* #171b25 */
-  --card-foreground: 210 25% 96%;
-  --card-border: 222 15% 20%;
+  --card: 222 13% 8.5%; /* #13151a elevated surface */
+  --card-foreground: 210 20% 96%;
+  --card-border: 222 10% 17%;
 
-  --sidebar: 224 22% 9%;
-  --sidebar-foreground: 210 25% 96%;
-  --sidebar-border: 222 15% 18%;
-  --sidebar-primary: 234 89% 74%;
-  --sidebar-primary-foreground: 222 47% 11%;
-  --sidebar-accent: 224 16% 16%;
-  --sidebar-accent-foreground: 210 25% 96%;
-  --sidebar-ring: 234 89% 74%;
+  --sidebar: 222 14% 6.5%; /* #0e1014 */
+  --sidebar-foreground: 210 20% 96%;
+  --sidebar-border: 222 10% 15%;
+  --sidebar-primary: 204 100% 48%;
+  --sidebar-primary-foreground: 0 0% 100%;
+  --sidebar-accent: 222 12% 13%;
+  --sidebar-accent-foreground: 210 20% 96%;
+  --sidebar-ring: 204 100% 48%;
 
-  --popover: 224 19% 11.5%;
-  --popover-foreground: 210 25% 96%;
-  --popover-border: 222 15% 20%;
+  --popover: 222 13% 9.5%;
+  --popover-foreground: 210 20% 96%;
+  --popover-border: 222 10% 18%;
 
-  /* Electric Indigo for Dark Study Mode */
-  --primary: 234 89% 74%;
-  --primary-foreground: 222 47% 11%;
+  --primary: 204 100% 48%; /* crisp Signal Blue calibrated for white label contrast */
+  --primary-foreground: 0 0% 100%;
 
-  --secondary: 224 16% 17%;
-  --secondary-foreground: 210 25% 96%;
+  --secondary: 222 12% 13%;
+  --secondary-foreground: 210 20% 96%;
 
-  --muted: 224 16% 17%;
-  --muted-foreground: 215 14% 64%;
+  --muted: 222 12% 12%;
+  --muted-foreground: 218 11% 65%; /* #9ca3b0 clear readable graphite */
 
-  --accent: 234 89% 74%;
-  --accent-foreground: 222 47% 11%;
+  --accent: 206 55% 15%;
+  --accent-foreground: 201 96% 74%;
 
-  --destructive: 0 72% 60%;
+  --destructive: 0 74% 62%;
   --destructive-foreground: 0 0% 100%;
 
-  --input: 222 15% 24%;
-  --ring: 234 89% 74%;
-  --chart-1: 234 89% 74%;
-  --chart-2: 158 64% 52%;
-  --chart-3: 199 89% 58%;
-  --chart-4: 38 90% 56%;
-  --chart-5: 0 72% 60%;
+  --input: 222 11% 20%;
+  --ring: 204 100% 48%;
+  --chart-1: 201 96% 56%;
+  --chart-2: 158 66% 52%;
+  --chart-3: 263 85% 74%;
+  --chart-4: 48 92% 58%;
+  --chart-5: 330 80% 68%;
 }
 
 @layer base {
@@ -245,6 +259,68 @@
     background-image: linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
                       linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
     background-size: 32px 32px;
+  }
+
+  /* Aboard Stationery & Crisp Paper Surfaces */
+  .uxcel-card {
+    border-radius: 1.5rem; /* 24px card radius */
+    border: 1px solid hsl(var(--border));
+    background-color: hsl(var(--card));
+    box-shadow: 0 2px 8px rgba(205, 205, 205, 0.25);
+  }
+
+  .dark .uxcel-card {
+    border-color: rgba(255, 255, 255, 0.08);
+    background-color: #13151a;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 12px 32px -12px rgba(0, 0, 0, 0.65);
+  }
+
+  .aboard-app-panel {
+    border-radius: 10px;
+    border: 1px solid #fafafa;
+    background-color: #ffffff;
+    box-shadow: 0 2px 8px rgba(205, 205, 205, 0.45);
+  }
+
+  .dark .aboard-app-panel {
+    border-color: rgba(255, 255, 255, 0.09);
+    background-color: #161920;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 14px 36px -14px rgba(0, 0, 0, 0.7);
+  }
+
+  .uxcel-choice {
+    border-radius: 1rem;
+    border: 1px solid hsl(var(--border));
+    background-color: hsl(var(--card));
+    transition: border-color 160ms ease, background-color 160ms ease, transform 140ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .uxcel-choice:hover {
+    border-color: hsl(var(--primary) / 0.5);
+    transform: translateY(-1px);
+  }
+
+  .uxcel-choice-active {
+    border-color: hsl(var(--primary));
+    background-color: hsl(var(--primary) / 0.06);
+    box-shadow: 0 0 0 1px hsl(var(--primary) / 0.22);
+  }
+
+  .uxcel-cta {
+    border-radius: 99px;
+    transition: background-color 140ms ease, transform 140ms cubic-bezier(0.16, 1, 0.3, 1), opacity 140ms ease;
+  }
+
+  .uxcel-cta:active {
+    transform: scale(0.98);
+  }
+
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
   }
 }
 

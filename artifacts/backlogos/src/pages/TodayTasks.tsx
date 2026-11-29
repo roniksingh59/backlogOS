@@ -162,10 +162,10 @@ export function TodayTasks() {
   ).length;
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8 space-y-6 animate-page-enter">
+    <div className="mx-auto max-w-6xl px-3 py-3.5 sm:px-6 sm:py-8 space-y-4 sm:space-y-6 animate-page-enter">
       {/* Command Header */}
-      <section className="rounded-xl border border-border bg-card p-5 sm:p-6 space-y-4">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-border pb-4">
+      <section className="rounded-xl border border-border bg-card p-3.5 sm:p-6 space-y-3 sm:space-y-4">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-4 border-b border-border pb-3 sm:pb-4">
           <div className="space-y-1">
             <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono text-muted-foreground">
               <span className="font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
@@ -176,10 +176,10 @@ export function TodayTasks() {
               <span aria-hidden="true">·</span>
               <span className="tabular-nums">{activeNormalizedPlan.minutesPerDay}m/day cap</span>
             </div>
-            <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
+            <h1 className="font-display text-[clamp(1.25rem,5vw,1.875rem)] font-bold tracking-tight text-foreground">
               Today&apos;s Tasks &amp; Objective Execution
             </h1>
-            <p className="text-xs sm:text-sm text-muted-foreground max-w-2xl">
+            <p className="text-xs sm:text-sm text-muted-foreground max-w-2xl line-clamp-2 sm:line-clamp-none">
               Marking an objective studied logs backlog clearance only — true verified understanding requires passing its objective verification quiz.
             </p>
           </div>
@@ -188,7 +188,7 @@ export function TodayTasks() {
             <button
               type="button"
               onClick={() => void handleMissedTaskRecovery()}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-amber-500/35 bg-amber-500/10 hover:bg-amber-500/20 text-amber-800 dark:text-amber-300 px-3 py-2 font-semibold transition cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-amber-500/35 bg-amber-500/10 hover:bg-amber-500/20 text-amber-800 dark:text-amber-300 px-3 py-1.5 sm:py-2 font-semibold transition cursor-pointer whitespace-nowrap"
               data-testid="button-rebalance-missed-tasks"
             >
               <RotateCcw size={13} />
@@ -199,7 +199,7 @@ export function TodayTasks() {
 
             <Link
               href="/roadmap"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-background hover:bg-muted px-3 py-2 font-semibold text-foreground transition whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-background hover:bg-muted px-3 py-1.5 sm:py-2 font-semibold text-foreground transition whitespace-nowrap"
             >
               <Compass size={13} className="text-emerald-500" />
               <span>Full Route</span>
@@ -208,45 +208,45 @@ export function TodayTasks() {
         </div>
 
         {/* Separated Progress Summary Strip */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 text-xs font-mono tabular-nums">
-          <div className="rounded-lg border border-border bg-background p-3">
-            <span className="text-[10px] uppercase tracking-wider text-muted-foreground block">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3 text-xs font-mono tabular-nums">
+          <div className="rounded-lg border border-border bg-background p-2.5 sm:p-3">
+            <span className="text-[10px] uppercase tracking-wider text-muted-foreground block truncate">
               Day Studied
             </span>
-            <span className="mt-1 block text-xl font-bold text-foreground">
+            <span className="mt-0.5 sm:mt-1 block text-base sm:text-xl font-bold text-foreground">
               {dayStudiedCount} / {activeDay?.objectives.length || 0}
             </span>
-            <span className="text-[10px] text-muted-foreground">Backlog study blocks</span>
+            <span className="text-[10px] text-muted-foreground truncate block">Backlog study blocks</span>
           </div>
 
-          <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/5 p-3">
-            <span className="text-[10px] uppercase tracking-wider text-emerald-700 dark:text-emerald-300 font-semibold block">
+          <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/5 p-2.5 sm:p-3">
+            <span className="text-[10px] uppercase tracking-wider text-emerald-700 dark:text-emerald-300 font-semibold block truncate">
               Day Verified
             </span>
-            <span className="mt-1 block text-xl font-bold text-foreground">
+            <span className="mt-0.5 sm:mt-1 block text-base sm:text-xl font-bold text-foreground">
               {dayVerifiedCount} / {activeDay?.objectives.length || 0}
             </span>
-            <span className="text-[10px] text-muted-foreground">Server-verified mastery</span>
+            <span className="text-[10px] text-muted-foreground truncate block">Server-verified mastery</span>
           </div>
 
-          <div className="rounded-lg border border-border bg-background p-3">
-            <span className="text-[10px] uppercase tracking-wider text-muted-foreground block">
+          <div className="rounded-lg border border-border bg-background p-2.5 sm:p-3">
+            <span className="text-[10px] uppercase tracking-wider text-muted-foreground block truncate">
               Day Load / Cap
             </span>
-            <span className="mt-1 block text-xl font-bold text-foreground">
+            <span className="mt-0.5 sm:mt-1 block text-base sm:text-xl font-bold text-foreground">
               {activeDay?.allocatedMinutes || 0}m / {activeDay?.maxCapacityMinutes || activeNormalizedPlan.minutesPerDay}m
             </span>
-            <span className="text-[10px] text-muted-foreground">Protected daily limit</span>
+            <span className="text-[10px] text-muted-foreground truncate block">Protected daily limit</span>
           </div>
 
-          <div className="rounded-lg border border-border bg-background p-3">
-            <span className="text-[10px] uppercase tracking-wider text-muted-foreground block">
+          <div className="rounded-lg border border-border bg-background p-2.5 sm:p-3">
+            <span className="text-[10px] uppercase tracking-wider text-muted-foreground block truncate">
               Plan Verified Total
             </span>
-            <span className="mt-1 block text-xl font-bold text-foreground">
+            <span className="mt-0.5 sm:mt-1 block text-base sm:text-xl font-bold text-foreground">
               {analytics.verifiedObjectivesCount} / {analytics.totalObjectivesCount}
             </span>
-            <span className="text-[10px] text-muted-foreground">
+            <span className="text-[10px] text-muted-foreground truncate block">
               {analytics.completedObjectivesCount} studied overall
             </span>
           </div>
@@ -280,8 +280,8 @@ export function TodayTasks() {
       </section>
 
       {/* Day Switcher + Status Filters */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3">
+        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 sm:pb-1">
           {days.map((d) => {
             const isSelected = activeDay?.dayNumber === d.dayNumber;
             const isToday = d.scheduledDate === todayIso;
@@ -356,7 +356,7 @@ export function TodayTasks() {
             return (
               <div
                 key={obj.id}
-                className="p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 hover:bg-muted/15 transition"
+                className="p-3 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 sm:gap-4 hover:bg-muted/15 transition"
                 data-testid={`objective-row-${obj.id}`}
               >
                 <div className="space-y-1.5 min-w-0 flex-1">

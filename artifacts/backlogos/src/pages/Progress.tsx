@@ -94,24 +94,25 @@ export function Progress() {
   );
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8 space-y-6 animate-page-enter">
+    <div className="mx-auto max-w-6xl px-3 py-3.5 sm:px-6 sm:py-8 space-y-4 sm:space-y-6 animate-page-enter">
       {/* Top Header */}
-      <div className="border border-border bg-card p-5 sm:p-6">
-        <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 border-b border-border pb-4">
+      <div className="uxcel-card p-3.5 sm:p-6">
+        <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 sm:gap-4 border-b border-border pb-3 sm:pb-4">
           <div>
-            <div className="flex items-center gap-2">
-              <span className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground block">
-                BacklogOS · Academic Progression Engine
+            <div className="flex items-center gap-2 text-xs font-semibold">
+              <span className="text-primary">
+                Academic Progression Engine
               </span>
-              <span className="inline-flex items-center gap-1 rounded bg-muted px-1.5 py-0.5 text-[10px] font-mono text-muted-foreground">
-                <ShieldCheck size={11} className="text-emerald-500" />
+              <span className="text-muted-foreground">·</span>
+              <span className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400">
+                <ShieldCheck size={12} />
                 Anti-Gaming Verified
               </span>
             </div>
-            <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-foreground mt-1">
-              Academic Progress & Mastery
+            <h1 className="text-[clamp(1.25rem,5vw,1.875rem)] font-extrabold tracking-tight text-foreground mt-1">
+              Academic Progress &amp; Mastery
             </h1>
-            <p className="text-xs sm:text-sm text-muted-foreground mt-1 max-w-2xl leading-relaxed">
+            <p className="text-xs sm:text-sm text-muted-foreground mt-1 max-w-2xl leading-relaxed line-clamp-2 sm:line-clamp-none">
               Real academic progress translated into clear progression milestones. XP is awarded exclusively for focused study blocks, verified syllabus coverage, and backlog recovery.
             </p>
           </div>
@@ -119,7 +120,7 @@ export function Progress() {
           <div className="flex items-center gap-2">
             <Link
               href="/dashboard"
-              className="rounded border border-border bg-card px-3 py-1.5 text-xs font-mono text-muted-foreground hover:text-foreground hover:bg-muted transition flex items-center gap-1.5"
+              className="rounded-xl border border-border bg-card px-3 py-1.5 sm:px-3.5 sm:py-2 text-xs font-semibold text-muted-foreground hover:text-foreground hover:bg-muted transition flex items-center gap-1.5"
               data-testid="link-back-dashboard"
             >
               <ArrowRight size={13} className="rotate-180" />
@@ -129,33 +130,33 @@ export function Progress() {
         </div>
 
         {/* Level Progression Hero Strip */}
-        <div className="pt-5 grid grid-cols-1 md:grid-cols-3 gap-6 items-center">
+        <div className="pt-3.5 sm:pt-5 grid grid-cols-1 md:grid-cols-3 gap-3.5 sm:gap-6 items-center">
           {/* Level & Rank Badge */}
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-3 sm:gap-4">
             <div className="relative">
-              <div className="grid h-16 w-16 place-items-center rounded-xl bg-indigo-600 text-white font-mono font-bold text-xl shadow-sm">
+              <div className="grid h-12 w-12 sm:h-16 sm:w-16 place-items-center rounded-2xl bg-primary text-primary-foreground font-extrabold text-lg sm:text-xl shadow-sm tabular-nums">
                 L{levelInfo.level}
               </div>
-              <span className="absolute -bottom-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-emerald-500 text-white text-[10px]">
+              <span className="absolute -bottom-1 -right-1 flex h-4 w-4 sm:h-5 sm:w-5 items-center justify-center rounded-full bg-emerald-500 text-white text-[9px] sm:text-[10px]">
                 ✓
               </span>
             </div>
             <div>
-              <span className="text-[10px] font-mono uppercase tracking-widest text-indigo-600 dark:text-indigo-400 font-bold block">
+              <span className="text-xs text-primary font-semibold block">
                 Current Standing
               </span>
-              <h2 className="font-display text-xl font-bold text-foreground">
+              <h2 className="text-lg sm:text-xl font-bold text-foreground">
                 {rankTitle}
               </h2>
-              <span className="text-xs font-mono text-muted-foreground">
+              <span className="text-xs text-muted-foreground tabular-nums">
                 Level {levelInfo.level} · Academic Tier
               </span>
             </div>
           </div>
 
           {/* XP Progress toward next level */}
-          <div className="md:col-span-2 space-y-2 border-t md:border-t-0 md:border-l border-border pt-4 md:pt-0 md:pl-6">
-            <div className="flex flex-wrap items-baseline justify-between gap-2 text-xs font-mono tabular-nums">
+          <div className="md:col-span-2 space-y-2 border-t md:border-t-0 md:border-l border-border pt-3 sm:pt-4 md:pt-0 md:pl-6">
+            <div className="flex flex-wrap items-baseline justify-between gap-2 text-xs tabular-nums">
               <div>
                 <span className="text-muted-foreground">Accumulated XP: </span>
                 <strong className="text-foreground text-sm">
@@ -175,12 +176,12 @@ export function Progress() {
 
             <div className="h-3 w-full overflow-hidden rounded-full bg-muted">
               <div
-                className="h-full bg-gradient-to-r from-indigo-600 to-emerald-500 transition-all duration-500"
+                className="h-full bg-primary rounded-full transition-all duration-500"
                 style={{ width: `${levelInfo.progressPercent}%` }}
               />
             </div>
 
-            <div className="flex items-center justify-between text-[11px] font-mono text-muted-foreground">
+            <div className="flex items-center justify-between text-xs text-muted-foreground tabular-nums">
               <span>{levelInfo.progressPercent}% progress into Level {levelInfo.level}</span>
               <span>Transparent syllabus scaling</span>
             </div>
@@ -212,20 +213,20 @@ export function Progress() {
       </div>
 
       {/* Separated Analytics Engine Overview (Never merges clearance & mastery) */}
-      <section className="rounded-xl border border-border bg-card p-5 sm:p-6 space-y-5" data-testid="section-separated-analytics">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border pb-4">
+      <section className="uxcel-card p-3.5 sm:p-6 space-y-3.5 sm:space-y-5" data-testid="section-separated-analytics">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 border-b border-border pb-3 sm:pb-4">
           <div>
-            <span className="text-[10px] font-mono uppercase tracking-widest text-indigo-600 dark:text-indigo-400 font-bold block">
+            <span className="text-xs font-semibold text-primary block">
               Analytics Engine · Finish the Backlog, Actually Learn the Syllabus
             </span>
-            <h3 className="font-display text-xl font-bold tracking-tight text-foreground mt-0.5">
+            <h3 className="text-base sm:text-xl font-bold tracking-tight text-foreground mt-0.5">
               Separated Clearance, Mastery &amp; Retention
             </h3>
           </div>
-          <div className="flex items-center gap-2 text-xs font-mono tabular-nums">
+          <div className="flex items-center gap-2 text-xs tabular-nums">
             <Link
               href="/revision"
-              className="rounded border border-amber-500/35 bg-amber-500/10 px-2.5 py-1 text-amber-700 dark:text-amber-300 font-bold hover:bg-amber-500/20 transition"
+              className="rounded-xl border border-amber-500/35 bg-amber-500/10 px-3 py-1.5 text-amber-700 dark:text-amber-300 font-semibold hover:bg-amber-500/20 transition"
             >
               {analytics.pendingRevisionsCount} Pending Revisions
             </Link>
@@ -233,79 +234,79 @@ export function Progress() {
         </div>
 
         {/* 6 Separated Core DB-Backed Metric Cards */}
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 text-xs font-mono tabular-nums">
-          <div className="rounded-lg border border-border bg-background p-3.5">
-            <span className="text-[10px] uppercase text-muted-foreground block">
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-2 sm:gap-3 text-xs tabular-nums">
+          <div className="rounded-xl border border-border bg-background p-2.5 sm:p-3.5">
+            <span className="text-[11px] sm:text-xs text-muted-foreground font-medium block truncate">
               Backlog Clearance
             </span>
-            <span className="text-2xl font-bold text-indigo-600 dark:text-indigo-400 mt-1 block">
+            <span className="text-lg sm:text-2xl font-extrabold text-primary mt-0.5 sm:mt-1 block">
               {analytics.backlogClearancePercent}%
             </span>
-            <span className="text-[10px] text-muted-foreground mt-0.5 block">
+            <span className="text-[10px] sm:text-[11px] text-muted-foreground mt-0.5 block truncate">
               {analytics.studyCompletedChaptersCount}/{analytics.totalBacklogChapters} studied
             </span>
           </div>
 
-          <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/5 p-3.5">
-            <span className="text-[10px] uppercase text-emerald-700 dark:text-emerald-300 font-semibold block">
+          <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/5 p-2.5 sm:p-3.5">
+            <span className="text-[10px] uppercase text-emerald-700 dark:text-emerald-300 font-semibold block truncate">
               Concept Mastery
             </span>
-            <span className="text-2xl font-bold text-emerald-600 dark:text-emerald-400 mt-1 block">
+            <span className="text-lg sm:text-2xl font-bold text-emerald-600 dark:text-emerald-400 mt-0.5 sm:mt-1 block">
               {analytics.hasAssessmentData ? `${analytics.conceptMasteryPercent}%` : '—'}
             </span>
-            <span className="text-[10px] text-muted-foreground mt-0.5 block">
+            <span className="text-[10px] text-muted-foreground mt-0.5 block truncate">
               Verified quizzes
             </span>
           </div>
 
-          <div className="rounded-lg border border-amber-500/30 bg-amber-500/5 p-3.5">
-            <span className="text-[10px] uppercase text-amber-700 dark:text-amber-300 font-semibold block">
+          <div className="rounded-lg border border-amber-500/30 bg-amber-500/5 p-2.5 sm:p-3.5">
+            <span className="text-[10px] uppercase text-amber-700 dark:text-amber-300 font-semibold block truncate">
               Retention Health
             </span>
-            <span className="text-2xl font-bold text-amber-600 dark:text-amber-400 mt-1 block">
+            <span className="text-lg sm:text-2xl font-bold text-amber-600 dark:text-amber-400 mt-0.5 sm:mt-1 block">
               {analytics.hasRetentionData ? `${analytics.retentionHealthPercent}%` : '—'}
             </span>
-            <span className="text-[10px] text-muted-foreground mt-0.5 block">
+            <span className="text-[10px] text-muted-foreground mt-0.5 block truncate">
               {analytics.pendingRevisionsCount} due reviews
             </span>
           </div>
 
-          <div className="rounded-lg border border-border bg-background p-3.5">
-            <span className="text-[10px] uppercase text-muted-foreground block">
+          <div className="rounded-lg border border-border bg-background p-2.5 sm:p-3.5">
+            <span className="text-[10px] uppercase text-muted-foreground block truncate">
               Studied Objectives
             </span>
-            <span className="text-2xl font-bold text-foreground mt-1 block">
+            <span className="text-lg sm:text-2xl font-bold text-foreground mt-0.5 sm:mt-1 block">
               {analytics.completedObjectivesCount}
             </span>
-            <span className="text-[10px] text-muted-foreground mt-0.5 block">
+            <span className="text-[10px] text-muted-foreground mt-0.5 block truncate">
               of {analytics.totalObjectivesCount} scheduled
             </span>
           </div>
 
-          <div className="rounded-lg border border-border bg-background p-3.5">
-            <span className="text-[10px] uppercase text-muted-foreground block">
+          <div className="rounded-lg border border-border bg-background p-2.5 sm:p-3.5">
+            <span className="text-[10px] uppercase text-muted-foreground block truncate">
               Verified Objectives
             </span>
-            <span className="text-2xl font-bold text-emerald-600 dark:text-emerald-400 mt-1 block">
+            <span className="text-lg sm:text-2xl font-bold text-emerald-600 dark:text-emerald-400 mt-0.5 sm:mt-1 block">
               {analytics.verifiedObjectivesCount}
             </span>
-            <span className="text-[10px] text-muted-foreground mt-0.5 block">
+            <span className="text-[10px] text-muted-foreground mt-0.5 block truncate">
               Assessment-passed
             </span>
           </div>
 
-          <div className="rounded-lg border border-border bg-background p-3.5">
-            <span className="text-[10px] uppercase text-muted-foreground block">
+          <div className="rounded-lg border border-border bg-background p-2.5 sm:p-3.5">
+            <span className="text-[10px] uppercase text-muted-foreground block truncate">
               Mastered Chapters
             </span>
             <span
-              className="text-2xl font-bold text-foreground mt-1 block"
+              className="text-lg sm:text-2xl font-bold text-foreground mt-0.5 sm:mt-1 block"
               data-testid="text-progress-hours-cleared"
             >
               {analytics.masteredChaptersCount} ch
             </span>
             <span
-              className="text-[10px] text-muted-foreground mt-0.5 block"
+              className="text-[10px] text-muted-foreground mt-0.5 block truncate"
               data-testid="text-progress-remaining-hours"
             >
               {remainingBacklogChaptersCount} ch backlog left
@@ -315,19 +316,19 @@ export function Progress() {
       </section>
 
       {/* Weak Concepts Diagnostic Panel */}
-      <section className="rounded-xl border border-border bg-card p-5 sm:p-6 space-y-3" data-testid="section-weak-concepts">
+      <section className="uxcel-card p-3.5 sm:p-6 space-y-2.5 sm:space-y-3" data-testid="section-weak-concepts">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
           <div>
-            <span className="text-[10px] font-mono uppercase tracking-widest text-rose-600 dark:text-rose-400 font-bold block">
+            <span className="text-xs text-rose-600 dark:text-rose-400 font-semibold block">
               Concept Mastery Diagnostics
             </span>
-            <h3 className="font-display text-lg font-bold text-foreground">
+            <h3 className="text-lg font-bold text-foreground">
               Weak Concepts Requiring Reinforcement ({analytics.weakConcepts.length})
             </h3>
           </div>
           <Link
             href="/study?tab=verify"
-            className="text-xs font-mono font-semibold text-indigo-600 dark:text-indigo-400 hover:underline"
+            className="text-xs font-semibold text-primary hover:underline"
           >
             Open Verification Runner →
           </Link>
@@ -378,88 +379,88 @@ export function Progress() {
       />
 
       {/* Primary Academic Metrics Summary */}
-      <section className="border border-border bg-card p-5 sm:p-6" data-testid="section-academic-metrics">
-        <h3 className="font-display text-lg font-bold tracking-tight text-foreground border-b border-border pb-3">
+      <section className="uxcel-card p-3.5 sm:p-6" data-testid="section-academic-metrics">
+        <h3 className="text-base sm:text-lg font-bold tracking-tight text-foreground border-b border-border pb-2.5 sm:pb-3">
           Academic Activity Breakdown
         </h3>
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 pt-4 text-xs font-mono">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2 sm:gap-3 pt-3 sm:pt-4 text-xs tabular-nums">
           {/* Streak */}
-          <div className="border border-border p-3">
+          <div className="rounded-xl border border-border bg-background p-2.5 sm:p-3.5">
             <div className="flex items-center gap-1.5 text-amber-500 mb-1">
-              <Flame size={14} />
-              <span className="text-[10px] text-muted-foreground uppercase">Active Streak</span>
+              <Flame size={13} />
+              <span className="text-[11px] sm:text-xs text-muted-foreground font-medium truncate">Active Streak</span>
             </div>
-            <span className="text-xl font-bold text-foreground block">
+            <span className="text-lg sm:text-xl font-extrabold text-foreground block">
               {activeStreak} {activeStreak === 1 ? 'day' : 'days'}
             </span>
-            <span className="text-[10px] text-muted-foreground block mt-0.5">
+            <span className="text-[10px] sm:text-[11px] text-muted-foreground block mt-0.5">
               Longest: {longestStreak}d
             </span>
           </div>
 
           {/* Hours Studied */}
-          <div className="border border-border p-3">
-            <div className="flex items-center gap-1.5 text-blue-500 mb-1">
-              <Clock size={14} />
-              <span className="text-[10px] text-muted-foreground uppercase">Logged Focus Time</span>
+          <div className="rounded-xl border border-border bg-background p-2.5 sm:p-3.5">
+            <div className="flex items-center gap-1.5 text-primary mb-1">
+              <Clock size={13} />
+              <span className="text-[11px] sm:text-xs text-muted-foreground font-medium truncate">Logged Focus Time</span>
             </div>
             <span
-              className="text-xl font-bold text-foreground block"
+              className="text-lg sm:text-xl font-extrabold text-foreground block"
               data-testid="text-progress-study-hours"
             >
               {totalHoursStudied}h
             </span>
-            <span className="text-[10px] text-muted-foreground block mt-0.5">
-              {totalSessionsCount} focus · {recoverySummary.completedTaskCount} roadmap tasks
+            <span className="text-[10px] sm:text-[11px] text-muted-foreground block mt-0.5 truncate">
+              {totalSessionsCount} focus · {recoverySummary.completedTaskCount} tasks
             </span>
           </div>
 
           {/* Chapters Completed */}
-          <div className="border border-border p-3">
+          <div className="rounded-xl border border-border bg-background p-2.5 sm:p-3.5">
             <div className="flex items-center gap-1.5 text-emerald-500 mb-1">
-              <CheckCircle2 size={14} />
-              <span className="text-[10px] text-muted-foreground uppercase">Chapters Finished</span>
+              <CheckCircle2 size={13} />
+              <span className="text-[11px] sm:text-xs text-muted-foreground font-medium truncate">Chapters Finished</span>
             </div>
-            <span className="text-xl font-bold text-foreground block">
+            <span className="text-lg sm:text-xl font-extrabold text-foreground block">
               {completedChaptersCount} / {chapters.length}
             </span>
-            <span className="text-[10px] text-muted-foreground block mt-0.5">
+            <span className="text-[10px] sm:text-[11px] text-muted-foreground block mt-0.5">
               NCERT syllabus
             </span>
           </div>
 
           {/* Subjects Completed */}
-          <div className="border border-border p-3">
+          <div className="rounded-xl border border-border bg-background p-2.5 sm:p-3.5">
             <div className="flex items-center gap-1.5 text-purple-500 mb-1">
-              <GraduationCap size={14} />
-              <span className="text-[10px] text-muted-foreground uppercase">Subjects 100%</span>
+              <GraduationCap size={13} />
+              <span className="text-[11px] sm:text-xs text-muted-foreground font-medium truncate">Subjects 100%</span>
             </div>
-            <span className="text-xl font-bold text-foreground block">
+            <span className="text-lg sm:text-xl font-extrabold text-foreground block">
               {completedSubjectsCount}
             </span>
-            <span className="text-[10px] text-muted-foreground block mt-0.5">
+            <span className="text-[10px] sm:text-[11px] text-muted-foreground block mt-0.5">
               Full curriculum
             </span>
           </div>
 
           {/* Spaced Revisions */}
-          <div className="border border-border p-3">
+          <div className="rounded-xl border border-border bg-background p-2.5 sm:p-3.5 col-span-2 sm:col-span-1">
             <div className="flex items-center gap-1.5 text-cyan-500 mb-1">
-              <RotateCcw size={14} />
-              <span className="text-[10px] text-muted-foreground uppercase">Revisions</span>
+              <RotateCcw size={13} />
+              <span className="text-[11px] sm:text-xs text-muted-foreground font-medium truncate">Revisions</span>
             </div>
-            <span className="text-xl font-bold text-foreground block">
+            <span className="text-lg sm:text-xl font-extrabold text-foreground block">
               {milestones.find((m) => m.milestone.id === 'first-revision')?.currentValue || 0}
             </span>
-            <span className="text-[10px] text-muted-foreground block mt-0.5">
+            <span className="text-[10px] sm:text-[11px] text-muted-foreground block mt-0.5">
               Retention cycles
             </span>
           </div>
         </div>
 
         {/* Study Streak Consistency Notice */}
-        <div className="mt-4 p-3 border border-border bg-muted/20 text-xs font-mono flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div className="mt-4 p-3.5 rounded-xl border border-border bg-muted/20 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <Flame className="text-amber-500 shrink-0" size={16} />
             <span>
@@ -473,21 +474,21 @@ export function Progress() {
       </section>
 
       {/* Academic Milestones Grid */}
-      <section className="border border-border bg-card p-5 sm:p-6" data-testid="section-academic-milestones">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border pb-4">
+      <section className="uxcel-card p-3.5 sm:p-6" data-testid="section-academic-milestones">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 border-b border-border pb-3 sm:pb-4">
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-[10px] font-mono uppercase tracking-widest text-muted-foreground block">
+              <span className="text-xs font-semibold text-primary block">
                 Academic Milestones · {unlockedCount} of {milestones.length} Unlocked
               </span>
             </div>
-            <h3 className="font-display text-xl font-bold tracking-tight text-foreground mt-0.5">
+            <h3 className="text-lg sm:text-xl font-bold tracking-tight text-foreground mt-0.5">
               Verified Syllabus Milestones
             </h3>
           </div>
 
           {/* Filter Pills */}
-          <div className="flex flex-wrap items-center gap-1 text-xs font-mono">
+          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar max-w-full pb-0.5 text-xs">
             {[
               { id: 'all', label: 'All' },
               { id: 'unlocked', label: 'Unlocked' },
@@ -500,9 +501,9 @@ export function Progress() {
                 key={f.id}
                 type="button"
                 onClick={() => setActiveCategoryFilter(f.id)}
-                className={`px-2.5 py-1 rounded-md transition cursor-pointer ${
+                className={`px-2.5 sm:px-3 py-1.5 rounded-xl font-semibold transition cursor-pointer whitespace-nowrap shrink-0 ${
                   activeCategoryFilter === f.id
-                    ? 'bg-indigo-600 text-white font-bold'
+                    ? 'bg-primary text-primary-foreground shadow-xs'
                     : 'border border-border bg-card text-muted-foreground hover:text-foreground'
                 }`}
               >
@@ -513,42 +514,42 @@ export function Progress() {
         </div>
 
         {/* Milestones Cards Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5 pt-5">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-3.5 pt-3.5 sm:pt-5">
           {filteredMilestones.map((item) => {
             const { milestone, isUnlocked, currentValue, targetValue, percent } = item;
             return (
               <div
                 key={milestone.id}
-                className={`border p-4 transition flex flex-col justify-between ${
+                className={`rounded-xl border p-3 sm:p-4 transition flex flex-col justify-between ${
                   isUnlocked
                     ? 'border-emerald-500/40 bg-emerald-500/5'
-                    : 'border-border bg-card opacity-85 hover:opacity-100'
+                    : 'border-border bg-card opacity-90 hover:opacity-100'
                 }`}
                 data-testid={`milestone-card-${milestone.id}`}
               >
                 <div>
                   <div className="flex items-start justify-between gap-2">
                     <span
-                      className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-mono font-bold uppercase ${
+                      className={`inline-flex items-center gap-1 text-xs font-bold ${
                         isUnlocked
-                          ? 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400'
-                          : 'bg-muted text-muted-foreground'
+                          ? 'text-emerald-600 dark:text-emerald-400'
+                          : 'text-muted-foreground'
                       }`}
                     >
                       {isUnlocked ? (
                         <>
-                          <CheckCircle2 size={11} />
+                          <CheckCircle2 size={12} />
                           <span>Unlocked</span>
                         </>
                       ) : (
                         <>
-                          <Lock size={11} />
+                          <Lock size={12} />
                           <span>Locked</span>
                         </>
                       )}
                     </span>
 
-                    <span className="text-[10px] font-mono font-bold text-foreground border border-border bg-muted/30 px-1.5 py-0.5 rounded">
+                    <span className="text-xs font-bold text-primary tabular-nums">
                       +{milestone.xpReward} XP
                     </span>
                   </div>
@@ -561,18 +562,18 @@ export function Progress() {
                   </p>
                 </div>
 
-                <div className="mt-4 pt-3 border-t border-border">
-                  <div className="flex items-center justify-between text-[11px] font-mono mb-1.5">
+                <div className="mt-3 sm:mt-4 pt-2.5 sm:pt-3 border-t border-border">
+                  <div className="flex items-center justify-between text-xs mb-1.5 tabular-nums">
                     <span className="text-muted-foreground">Progress</span>
                     <span className="font-bold text-foreground">
                       {isUnlocked ? `${targetValue}/${targetValue}` : `${Math.min(currentValue, targetValue)}/${targetValue}`} ({percent}%)
                     </span>
                   </div>
 
-                  <div className="h-1.5 w-full bg-muted rounded-full overflow-hidden">
+                  <div className="h-2 w-full bg-muted rounded-full overflow-hidden">
                     <div
-                      className={`h-full transition-all duration-500 ${
-                        isUnlocked ? 'bg-emerald-500' : 'bg-foreground'
+                      className={`h-full rounded-full transition-all duration-500 ${
+                        isUnlocked ? 'bg-emerald-500' : 'bg-primary'
                       }`}
                       style={{ width: `${percent}%` }}
                     />
@@ -585,11 +586,11 @@ export function Progress() {
       </section>
 
       {/* Academic Integrity & XP Mechanics Guide */}
-      <section className="border border-border bg-card p-5 sm:p-6" data-testid="section-xp-integrity-guide">
+      <section className="uxcel-card p-3.5 sm:p-6" data-testid="section-xp-integrity-guide">
         <div className="flex items-center gap-2 border-b border-border pb-3">
           <ShieldCheck className="text-emerald-600 dark:text-emerald-400" size={18} />
-          <h3 className="font-display text-base font-bold text-foreground">
-            Academic Integrity & Anti-Gaming Standards
+          <h3 className="text-base font-bold text-foreground">
+            Academic Integrity &amp; Anti-Gaming Standards
           </h3>
         </div>
 

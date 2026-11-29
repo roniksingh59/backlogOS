@@ -37,7 +37,7 @@ export interface BaxMascotProps {
 const SIZE_CLASSES: Record<BaxSize, { box: string; codeText: string; metaText: string }> = {
   xs: { box: 'h-9 w-9', codeText: 'text-[9px]', metaText: 'hidden' },
   sm: { box: 'h-14 w-14', codeText: 'text-[10px]', metaText: 'text-[8px]' },
-  md: { box: 'h-20 w-20 sm:h-24 sm:w-24', codeText: 'text-xs', metaText: 'text-[9px]' },
+  md: { box: 'h-14 w-14 sm:h-24 sm:w-24', codeText: 'text-[10px] sm:text-xs', metaText: 'text-[8px] sm:text-[9px]' },
   lg: { box: 'h-28 w-28 sm:h-32 sm:w-32', codeText: 'text-sm', metaText: 'text-[10px]' },
   xl: { box: 'h-36 w-36', codeText: 'text-base', metaText: 'text-[11px]' },
 };
@@ -114,7 +114,7 @@ export function BaxMascot({
 
   return (
     <div
-      className={`inline-flex gap-3 ${layoutClasses} ${className}`}
+      className={`inline-flex gap-2 sm:gap-3 ${layoutClasses} ${className}`}
       data-testid={testId || 'bax-mascot'}
       data-bax-expression={effectiveExpression}
       data-bax-pose={resolved.activePose}
@@ -182,7 +182,7 @@ export function BaxMascot({
       {/* Contextual Speech Bubble */}
       {renderBubble && (hasMessage || loading || thinking) && (
         <div
-          className="relative min-w-0 flex-1 max-w-lg rounded-xl border border-border bg-card px-3.5 py-2.5 text-left text-xs text-foreground shadow-sm"
+          className="relative min-w-0 flex-1 max-w-lg rounded-xl border border-border bg-card px-2.5 py-2 sm:px-3.5 sm:py-2.5 text-left text-xs text-foreground shadow-sm"
           data-testid="bax-speech-bubble"
         >
           {(resolvedTitle || onDismiss) && (
@@ -208,7 +208,7 @@ export function BaxMascot({
             </div>
           )}
 
-          <p className="text-[13px] leading-relaxed text-foreground/90">
+          <p className="text-xs sm:text-[13px] leading-snug sm:leading-relaxed text-foreground/90">
             {loading || thinking
               ? resolvedMessage || 'Thinking through your study plan...'
               : resolvedMessage}

@@ -8,6 +8,7 @@ import { AppShell } from '@/components/AppShell';
 import { Landing } from '@/pages/Landing';
 import { Onboarding } from '@/pages/Onboarding';
 import { Roadmap } from '@/pages/Roadmap';
+import { Home } from '@/pages/Home';
 import { Dashboard } from '@/pages/Dashboard';
 import { Study } from '@/pages/Study';
 import { CurriculumExplorer } from '@/pages/CurriculumExplorer';
@@ -56,6 +57,9 @@ function Router() {
           <Route path="/onboarding" component={Onboarding} />
 
           {/* Protected Student Workspace Routes */}
+          <Route path="/home">
+            <ProtectedRoute component={Home} />
+          </Route>
           <Route path="/dashboard">
             <ProtectedRoute component={Dashboard} />
           </Route>

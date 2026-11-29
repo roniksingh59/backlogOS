@@ -37,6 +37,9 @@ import {
   saveRestDates,
   readVerifiedTasks,
   saveVerifiedTasks,
+  readLoggedInSeconds,
+  saveLoggedInSeconds,
+  addLoggedInSeconds,
 } from './storage';
 import {
   readClearedSubtopics,
@@ -880,6 +883,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             }
           }
 
+          const localLoggedSecs = readLoggedInSeconds(currentUser.uid);
+          const cloudLoggedSecs =
+            typeof cloudWorkspace.totalLoggedInSeconds === 'number' &&
+            Number.isFinite(cloudWorkspace.totalLoggedInSeconds)
+              ? Math.max(0, Math.floor(cloudWorkspace.totalLoggedInSeconds))
+              : 0;
+          const mergedLoggedSecs = Math.max(cloudLoggedSecs, localLoggedSecs);
+          if (mergedLoggedSecs > localLoggedSecs) {
+            saveLoggedInSeconds(mergedLoggedSecs, currentUser.uid);
+          }
+          if (localLoggedSecs > cloudLoggedSecs) {
+            await saveWorkspaceStateDirect({ totalLoggedInSeconds: mergedLoggedSecs }, currentUser.uid);
+          }
+
           const localTutorial = readBaxTutorialState(currentUser.uid);
           const cloudTutorial = cloudWorkspace.baxTutorial;
           if (cloudTutorial && (cloudTutorial.status === 'completed' || cloudTutorial.status === 'skipped')) {
@@ -897,32 +914,37 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           ) {
             await saveWorkspaceStateDirect({ baxTutorial: localTutorial }, currentUser.uid);
           }
-        } else if (
-          localProg.xp > 0 ||
-          localDaily ||
-          localRevisions.length > 0 ||
-          localRecovery ||
-          localRestDates.length > 0 ||
-          localVerifiedTasks.length > 0 ||
-          Object.keys(localClearedSubtopics).length > 0 ||
-          readBaxTutorialState(currentUser.uid)
-        ) {
-          const localTutorial = readBaxTutorialState(currentUser.uid);
-          await saveWorkspaceStateDirect(
-            {
-              progression: localProg,
-              dailyPlan: localDaily || undefined,
-              revisions: localRevisions.length > 0 ? localRevisions : undefined,
-              recoveryMode: localRecovery,
-              missedRecovery: localMissed || undefined,
-              restDates: localRestDates.length > 0 ? localRestDates : undefined,
-              verifiedTasks: localVerifiedTasks.length > 0 ? localVerifiedTasks : undefined,
-              clearedSubtopics:
-                Object.keys(localClearedSubtopics).length > 0 ? localClearedSubtopics : undefined,
-              baxTutorial: localTutorial || undefined,
-            },
-            currentUser.uid
-          );
+        } else {
+          const localLoggedSecs = readLoggedInSeconds(currentUser.uid);
+          if (
+            localProg.xp > 0 ||
+            localDaily ||
+            localRevisions.length > 0 ||
+            localRecovery ||
+            localRestDates.length > 0 ||
+            localVerifiedTasks.length > 0 ||
+            Object.keys(localClearedSubtopics).length > 0 ||
+            localLoggedSecs > 0 ||
+            readBaxTutorialState(currentUser.uid)
+          ) {
+            const localTutorial = readBaxTutorialState(currentUser.uid);
+            await saveWorkspaceStateDirect(
+              {
+                progression: localProg,
+                dailyPlan: localDaily || undefined,
+                revisions: localRevisions.length > 0 ? localRevisions : undefined,
+                recoveryMode: localRecovery,
+                missedRecovery: localMissed || undefined,
+                restDates: localRestDates.length > 0 ? localRestDates : undefined,
+                verifiedTasks: localVerifiedTasks.length > 0 ? localVerifiedTasks : undefined,
+                clearedSubtopics:
+                  Object.keys(localClearedSubtopics).length > 0 ? localClearedSubtopics : undefined,
+                totalLoggedInSeconds: localLoggedSecs > 0 ? localLoggedSecs : undefined,
+                baxTutorial: localTutorial || undefined,
+              },
+              currentUser.uid
+            );
+          }
         }
 
         // 7. Self-heal progression XP/streak/milestones if workspace_state was previously zeroed/missing
@@ -956,6 +978,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           window.dispatchEvent(new CustomEvent('backlogos-verified-updated'));
           window.dispatchEvent(new CustomEvent('backlogos-subtopics-updated'));
           window.dispatchEvent(new CustomEvent('backlogos-tutorial-updated'));
+          window.dispatchEvent(new CustomEvent('backlogos-session-time-updated'));
           window.dispatchEvent(new CustomEvent('backlogos-v2-hydrated', { detail: v2Workspace }));
           window.dispatchEvent(new Event('storage'));
         }
@@ -1324,6 +1347,68 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, [user?.uid, user?.isGuest, token, syncWithBackend]);
 
+  // Track total logged-in active session time per student and sync to cloud periodically
+  useEffect(() => {
+    if (!user?.uid) return;
+    const uid = user.uid;
+    const isCloudUser = !user.isGuest && isSupabaseConfigured && isValidUUID(uid);
+    let lastActiveMs = document.visibilityState === 'visible' ? Date.now() : 0;
+    let lastCloudFlushMs = Date.now();
+
+    const recordElapsed = (forceCloudFlush = false) => {
+      const now = Date.now();
+      let updatedTotal = readLoggedInSeconds(uid);
+      if (lastActiveMs > 0) {
+        const deltaSec = Math.floor((now - lastActiveMs) / 1000);
+        if (deltaSec > 0 && deltaSec <= 120) {
+          updatedTotal = addLoggedInSeconds(deltaSec, uid);
+        }
+        lastActiveMs = document.visibilityState === 'visible' ? now : 0;
+      } else if (document.visibilityState === 'visible') {
+        lastActiveMs = now;
+      }
+
+      if (
+        isCloudUser &&
+        updatedTotal > 0 &&
+        (forceCloudFlush || now - lastCloudFlushMs >= 60_000) &&
+        (typeof navigator === 'undefined' || navigator.onLine !== false)
+      ) {
+        lastCloudFlushMs = now;
+        void saveWorkspaceStateDirect({ totalLoggedInSeconds: updatedTotal }, uid);
+      }
+    };
+
+    const intervalId = window.setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        recordElapsed(false);
+      }
+    }, 15_000);
+
+    const onVisibility = () => {
+      if (document.visibilityState === 'hidden') {
+        recordElapsed(true);
+        lastActiveMs = 0;
+      } else {
+        lastActiveMs = Date.now();
+      }
+    };
+
+    const onBeforeUnload = () => {
+      recordElapsed(true);
+    };
+
+    document.addEventListener('visibilitychange', onVisibility);
+    window.addEventListener('beforeunload', onBeforeUnload);
+
+    return () => {
+      recordElapsed(true);
+      window.clearInterval(intervalId);
+      document.removeEventListener('visibilitychange', onVisibility);
+      window.removeEventListener('beforeunload', onBeforeUnload);
+    };
+  }, [user?.uid, user?.isGuest]);
+
   // 1. EMAIL & PASSWORD LOGIN
   const signInWithEmail = async (email: string, pass: string): Promise<{ success: boolean; error?: string; user?: AppUser }> => {
     try {
@@ -1688,6 +1773,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signOut = async () => {
     try {
+      if (user && !user.isGuest && isSupabaseConfigured && isValidUUID(user.uid)) {
+        const loggedSecs = readLoggedInSeconds(user.uid);
+        if (loggedSecs > 0) {
+          await saveWorkspaceStateDirect({ totalLoggedInSeconds: loggedSecs }, user.uid).catch(() => {});
+        }
+      }
       if (user && user.email) {
         saveAccountToStore(user.email, user);
       }

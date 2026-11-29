@@ -66,17 +66,17 @@ export function CurriculumExplorer() {
   };
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8 space-y-6 font-sans animate-page-enter">
+    <div className="mx-auto max-w-6xl px-3 py-3.5 sm:px-6 sm:py-8 space-y-4 sm:space-y-6 font-sans animate-page-enter">
       {/* Page Header */}
-      <div className="rounded-xl border border-border bg-card p-5 sm:p-6 shadow-2xs">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-border pb-4">
+      <div className="rounded-xl border border-border bg-card p-3.5 sm:p-6 shadow-2xs">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4 border-b border-border pb-3 sm:pb-4">
           <div>
             <div className="flex items-center gap-2 text-[11px] font-mono uppercase tracking-wider text-indigo-600 dark:text-indigo-400 font-bold">
               <span>CBSE Academic Syllabus Portal</span>
               <span>·</span>
               <span>Session 2026–27</span>
             </div>
-            <h1 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground mt-1">
+            <h1 className="font-display text-[clamp(1.2rem,5vw,1.875rem)] sm:text-3xl font-extrabold tracking-tight text-foreground mt-1 leading-tight">
               Official CBSE Curriculum &amp; NCERT Chapter Directory
             </h1>
             <p className="mt-1 text-xs sm:text-sm text-muted-foreground">
@@ -87,7 +87,7 @@ export function CurriculumExplorer() {
           <button
             type="button"
             onClick={() => setIsManageOpen(true)}
-            className="rounded-lg bg-indigo-600 hover:bg-indigo-500 px-3.5 py-2 text-xs font-mono font-bold text-white transition-all duration-150 active:scale-95 flex items-center gap-1.5 self-start sm:self-auto shadow-xs cursor-pointer"
+            className="rounded-lg bg-indigo-600 hover:bg-indigo-500 px-3 py-1.5 sm:px-3.5 sm:py-2 text-xs font-mono font-bold text-white transition-all duration-150 active:scale-95 flex items-center gap-1.5 self-start sm:self-auto shadow-xs cursor-pointer"
           >
             <Settings size={14} />
             <span>Manage My Subjects</span>
@@ -95,7 +95,7 @@ export function CurriculumExplorer() {
         </div>
 
         {/* Filter Bar: Class, Stream & Search */}
-        <div className="mt-4 grid gap-3 sm:grid-cols-12 items-center font-mono text-xs">
+        <div className="mt-3 sm:mt-4 grid gap-2 sm:gap-3 sm:grid-cols-12 items-center font-mono text-xs">
           {/* Grade selection - Class 11 and 12 only */}
           <div className="sm:col-span-4 flex items-center gap-1 border border-border/80 bg-muted/30 p-1 rounded-md">
             {(['11', '12'] as const).map((grade) => (
@@ -145,7 +145,7 @@ export function CurriculumExplorer() {
 
       {/* SEARCH RESULTS VIEW */}
       {searchResults ? (
-        <div className="border border-border bg-card p-5 space-y-4">
+        <div className="border border-border bg-card p-3.5 sm:p-5 space-y-3 sm:space-y-4">
           <div className="flex items-center justify-between border-b border-border pb-2 text-xs font-mono">
             <span className="font-bold text-foreground">
               Search Results ({searchResults.chapters.length} chapters, {searchResults.subjects.length} subjects)
@@ -206,7 +206,7 @@ export function CurriculumExplorer() {
               </span>
             </div>
 
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid gap-2.5 sm:gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {recommended.map((sub) => {
                 const chapters = getChaptersForSubject(sub.id);
                 const sName = sub.name.toLowerCase();
@@ -223,7 +223,7 @@ export function CurriculumExplorer() {
                   <div
                     key={sub.id}
                     onClick={() => setSelectedSubject(sub)}
-                    className={`group rounded-xl border bg-card p-5 hover:shadow-sm transition-all duration-200 cursor-pointer flex flex-col justify-between ${accent.split(' ').slice(0, 2).join(' ')}`}
+                    className={`group rounded-xl border bg-card p-3.5 sm:p-5 hover:shadow-sm transition-all duration-200 cursor-pointer flex flex-col justify-between ${accent.split(' ').slice(0, 2).join(' ')}`}
                   >
                     <div>
                       <div className="flex items-center justify-between text-[11px] font-mono text-muted-foreground">
@@ -265,14 +265,14 @@ export function CurriculumExplorer() {
                 </span>
               </div>
 
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="grid gap-2.5 sm:gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {optional.map((sub) => {
                   const chapters = getChaptersForSubject(sub.id);
                   return (
                     <div
                       key={sub.id}
                       onClick={() => setSelectedSubject(sub)}
-                      className="group rounded-xl border border-border bg-card p-5 hover:border-indigo-500/40 hover:shadow-sm transition-all duration-200 cursor-pointer flex flex-col justify-between"
+                      className="group rounded-xl border border-border bg-card p-3.5 sm:p-5 hover:border-indigo-500/40 hover:shadow-sm transition-all duration-200 cursor-pointer flex flex-col justify-between"
                     >
                       <div>
                         <div className="flex items-center justify-between text-[11px] font-mono text-muted-foreground">

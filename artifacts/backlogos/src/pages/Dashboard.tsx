@@ -32,6 +32,7 @@ import { CommunityImpactBanner } from '@/components/CommunityImpactBanner';
 import { PlanHistoryModal } from '@/components/PlanHistoryModal';
 import { resolveChapterById } from '@/lib/backlog-data';
 import { computeBacklogEstimates } from '@/lib/backlog-estimator';
+import { getISTGreeting } from '@/lib/ist-time';
 import {
   fetchCloudStudyPlansRaw,
   loadBacklogItemsDirect,
@@ -503,8 +504,18 @@ export function Dashboard() {
   );
 
   const userName = user?.preferredName || (user?.displayName ? user.displayName.split(' ')[0] : 'Student');
-  const hour = new Date().getHours();
-  const greeting = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
+  const [greeting, setGreeting] = useState(() => getISTGreeting());
+
+  useEffect(() => {
+    const refreshGreeting = () => setGreeting(getISTGreeting());
+    refreshGreeting();
+    const id = window.setInterval(refreshGreeting, 60_000);
+    window.addEventListener('focus', refreshGreeting);
+    return () => {
+      window.clearInterval(id);
+      window.removeEventListener('focus', refreshGreeting);
+    };
+  }, []);
 
   const [isManageSubjectsOpen, setIsManageSubjectsOpen] = useState(false);
   const educationProfile = useMemo(() => readEducationProfile(user?.uid), [isManageSubjectsOpen, user?.uid]);
@@ -596,15 +607,21 @@ export function Dashboard() {
     return plan.prerequisiteIds.filter((id: string) => !selectedSet.has(id)).length;
   }, [plan]);
 
+  const overallPct =
+    totalItemsCount > 0 ? chapterProgressPercent : estimatorResult.progressPercent;
+  const ringRadius = 38;
+  const ringCircumference = 2 * Math.PI * ringRadius;
+  const ringOffset = ringCircumference * (1 - Math.min(100, Math.max(0, overallPct)) / 100);
+
   return (
-    <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8 space-y-6 animate-page-enter">
-      {/* PW x Notion Student Command Workspace Header */}
+    <div className="mx-auto max-w-6xl px-3 py-3.5 sm:px-6 sm:py-8 space-y-4 sm:space-y-6 animate-page-enter">
+      {/* Uxcel-Inspired Learning Command Header */}
       {plan && (
-        <section className="rounded-xl border border-border bg-card overflow-hidden">
-          {/* Top Notion Breadcrumb & Plan Switcher Bar */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border bg-muted/25 px-5 py-3 text-xs">
-            <div className="flex items-center gap-2 flex-wrap font-mono">
-              <span className="text-muted-foreground">Workspace</span>
+        <section className="uxcel-card overflow-hidden">
+          {/* Top Breadcrumb & Plan Switcher Strip */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3 border-b border-border bg-muted/25 px-3 py-2 sm:px-5 sm:py-3 text-[11px] sm:text-xs">
+            <div className="flex items-center gap-2 flex-wrap">
+              <span className="text-muted-foreground font-medium">Workspace</span>
               <span className="text-muted-foreground">/</span>
               <span className="font-semibold text-foreground">Dashboard</span>
               <span className="text-muted-foreground">·</span>
@@ -612,7 +629,7 @@ export function Dashboard() {
                 <select
                   value={activePlan?.id || plan?.id || ''}
                   onChange={(e) => setActivePlan(e.target.value)}
-                  className="rounded-md border border-border bg-background px-2.5 py-1 text-xs font-mono font-semibold text-foreground focus:outline-hidden"
+                  className="rounded-lg border border-border bg-card px-2.5 py-1 text-xs font-semibold text-foreground focus:outline-hidden"
                   aria-label="Switch active study plan"
                 >
                   {plans.map((p) => (
@@ -622,7 +639,7 @@ export function Dashboard() {
                   ))}
                 </select>
               ) : (
-                <span className="font-semibold text-indigo-600 dark:text-indigo-400">
+                <span className="font-semibold text-primary">
                   {plan.name || 'Primary Study Plan'}
                 </span>
               )}
@@ -631,11 +648,11 @@ export function Dashboard() {
               </span>
             </div>
 
-            <div className="flex items-center gap-3 flex-wrap font-mono">
+            <div className="flex items-center gap-3 flex-wrap text-xs">
               <Link
                 href="/plans"
                 data-testid="link-dashboard-all-plans"
-                className="text-muted-foreground hover:text-foreground hover:underline transition"
+                className="font-medium text-muted-foreground hover:text-foreground transition"
               >
                 All Plans ({plans?.length || 1})
               </Link>
@@ -644,13 +661,13 @@ export function Dashboard() {
                 type="button"
                 onClick={() => setIsPlanHistoryOpen(true)}
                 data-testid="button-plan-history"
-                className="text-muted-foreground hover:text-foreground hover:underline transition cursor-pointer"
+                className="font-medium text-muted-foreground hover:text-foreground transition cursor-pointer"
               >
                 Quick Switch
               </button>
               <Link
                 href="/onboarding?reset=true"
-                className="inline-flex items-center gap-1 rounded-md border border-border bg-background hover:bg-muted px-2.5 py-1 text-xs font-semibold text-foreground transition"
+                className="inline-flex items-center gap-1 rounded-lg border border-border bg-card hover:bg-muted px-2.5 py-1 text-xs font-semibold text-foreground transition"
               >
                 <Plus size={12} />
                 <span>New Plan</span>
@@ -658,195 +675,283 @@ export function Dashboard() {
             </div>
           </div>
 
-          {/* Core Sprint Overview + Hero Backlog Count */}
-          <div className="p-5 sm:p-6 space-y-5">
-            <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
-              <div className="space-y-2">
-                <p className="text-xs font-mono text-muted-foreground">
-                  {greeting}, {userName} · CBSE Class {educationProfile.grade || '11'}
-                  {educationProfile.stream
-                    ? ` ${String(educationProfile.stream).toUpperCase()}`
-                    : ' PCM'}
-                </p>
+          <div className="p-3.5 sm:p-6 space-y-4 sm:space-y-6">
+            {/* Hero Row: Circular Mastery Ring + Up Next Focal Card */}
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5 sm:gap-5 items-stretch">
+              {/* Left: Progress Ring & Momentum Summary */}
+              <div className="lg:col-span-7 flex flex-col justify-between gap-3.5 sm:gap-5">
+                <div className="flex items-center gap-3 sm:gap-5">
+                  {/* Uxcel Signature SVG Mastery Ring */}
+                  <div className="relative h-16 w-16 sm:h-24 sm:w-24 shrink-0">
+                    <svg className="h-full w-full -rotate-90" viewBox="0 0 92 92" aria-hidden="true">
+                      <circle
+                        cx="46"
+                        cy="46"
+                        r={ringRadius}
+                        stroke="currentColor"
+                        strokeWidth="8"
+                        fill="none"
+                        className="text-muted/80"
+                      />
+                      <circle
+                        cx="46"
+                        cy="46"
+                        r={ringRadius}
+                        stroke="currentColor"
+                        strokeWidth="8"
+                        strokeLinecap="round"
+                        fill="none"
+                        strokeDasharray={ringCircumference}
+                        strokeDashoffset={ringOffset}
+                        className="text-primary transition-all duration-500"
+                      />
+                    </svg>
+                    <div className="absolute inset-0 flex flex-col items-center justify-center">
+                      <span className="font-mono tabular-nums text-sm sm:text-lg font-extrabold text-foreground leading-none">
+                        {overallPct}%
+                      </span>
+                      <span className="text-[9px] sm:text-[10px] font-medium text-muted-foreground mt-0.5">
+                        cleared
+                      </span>
+                    </div>
+                  </div>
 
-                <div className="flex items-baseline gap-3 flex-wrap">
-                  <span
-                    className="font-mono tabular-nums text-4xl sm:text-5xl font-extrabold tracking-tight text-foreground"
-                    data-testid="text-dashboard-remaining-hours"
-                  >
-                    {pendingItemsCount}
-                  </span>
-                  <span className="text-base font-semibold text-muted-foreground">
-                    {pendingItemsCount === 1 ? 'chapter left to finish' : 'chapters left to finish'}
-                  </span>
-                  <span
-                    className={`text-xs font-mono font-bold ${
-                      pendingItemsCount === 0
-                        ? 'text-emerald-600 dark:text-emerald-400'
-                        : pendingItemsCount > 12
-                        ? 'text-rose-600 dark:text-rose-400'
-                        : pendingItemsCount > 5
-                        ? 'text-amber-600 dark:text-amber-400'
-                        : 'text-emerald-600 dark:text-emerald-400'
-                    }`}
-                  >
-                    {pendingItemsCount === 0
-                      ? 'Backlog Cleared'
-                      : pendingItemsCount > 12
-                      ? 'Heavy backlog'
-                      : pendingItemsCount > 5
-                      ? 'Active recovery'
-                      : 'On track'}
-                  </span>
+                  <div className="space-y-1 sm:space-y-1.5 min-w-0">
+                    <p className="text-[11px] sm:text-xs font-semibold text-primary truncate">
+                      {greeting}, {userName} · Class {educationProfile.grade || '11'}
+                      {educationProfile.stream
+                        ? ` ${String(educationProfile.stream).toUpperCase()}`
+                        : ' PCM'}
+                    </p>
+
+                    <div className="flex items-baseline gap-2 flex-wrap">
+                      <span
+                        className="font-mono tabular-nums text-2xl sm:text-4xl font-extrabold tracking-tight text-foreground"
+                        data-testid="text-dashboard-remaining-hours"
+                      >
+                        {pendingItemsCount}
+                      </span>
+                      <span className="text-xs sm:text-base font-bold text-muted-foreground">
+                        {pendingItemsCount === 1 ? 'chapter left' : 'chapters left'}
+                      </span>
+                      <span
+                        className={`text-xs font-semibold ${
+                          pendingItemsCount === 0
+                            ? 'text-emerald-600 dark:text-emerald-400'
+                            : pendingItemsCount > 12
+                            ? 'text-rose-600 dark:text-rose-400'
+                            : pendingItemsCount > 5
+                            ? 'text-amber-600 dark:text-amber-400'
+                            : 'text-emerald-600 dark:text-emerald-400'
+                        }`}
+                      >
+                        ·{' '}
+                        {pendingItemsCount === 0
+                          ? 'Backlog Cleared'
+                          : pendingItemsCount > 12
+                          ? 'Heavy backlog'
+                          : pendingItemsCount > 5
+                          ? 'Active recovery'
+                          : 'On track'}
+                      </span>
+                    </div>
+
+                    <div className="text-xs text-muted-foreground flex flex-wrap items-center gap-x-2.5 gap-y-1 tabular-nums">
+                      <span>
+                        <strong className="text-foreground">{completedItemsCount}/{totalItemsCount}</strong> chapters finished
+                      </span>
+                      <span aria-hidden="true">·</span>
+                      <span>
+                        <strong className="text-foreground">{Math.round(remainingBacklogHours * 10) / 10}h</strong> load left
+                      </span>
+                      {recoveryTotalTasks > 0 && (
+                        <>
+                          <span aria-hidden="true">·</span>
+                          <Link
+                            href="/roadmap"
+                            className="text-primary hover:underline font-semibold"
+                            data-testid="text-dashboard-recovery-deducted"
+                          >
+                            Route: {recoveryCompletedTasks}/{recoveryTotalTasks} tasks
+                          </Link>
+                        </>
+                      )}
+                    </div>
+                  </div>
                 </div>
 
-                {/* Progress Bar + Exact Selected Chapter Summary */}
-                <div className="max-w-lg space-y-1.5">
-                  <div className="h-2 w-full rounded-full bg-muted overflow-hidden">
-                    <div
-                      className="h-full bg-indigo-600 dark:bg-indigo-500 progress-bar-smooth"
-                      style={{
-                        width: `${totalItemsCount > 0 ? chapterProgressPercent : estimatorResult.progressPercent}%`,
-                      }}
-                    />
-                  </div>
-                  <div className="text-xs font-mono text-muted-foreground flex flex-wrap items-center gap-2 tabular-nums">
+                {/* Quiet Runway Metadata + Secondary Utilities */}
+                <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+                  <div className="flex flex-wrap items-center gap-x-3.5 gap-y-1 text-xs text-muted-foreground tabular-nums">
                     <span>
-                      {completedItemsCount} of {totalItemsCount} selected {totalItemsCount === 1 ? 'chapter' : 'chapters'} finished
+                      Daily pace: <strong className="text-foreground">{dailyHoursTarget}h/day</strong>
                     </span>
                     <span aria-hidden="true">·</span>
-                    <span className="text-emerald-600 dark:text-emerald-400 font-semibold">
-                      {totalItemsCount > 0 ? chapterProgressPercent : estimatorResult.progressPercent}% cleared
+                    <span>
+                      Exam: <strong className="text-foreground">{examDateStr || 'CBSE 2027'}</strong>
+                      {daysToExam !== null ? ` (${daysToExam}d)` : ''}
                     </span>
                     <span aria-hidden="true">·</span>
-                    <span>{Math.round(remainingBacklogHours * 10) / 10}h study load left</span>
-                    {recoveryTotalTasks > 0 && (
-                      <>
-                        <span aria-hidden="true">·</span>
-                        <Link
-                          href="/roadmap"
-                          className="text-indigo-600 dark:text-indigo-400 hover:underline font-semibold"
-                          data-testid="text-dashboard-recovery-deducted"
-                        >
-                          Route: {recoveryCompletedTasks}/{recoveryTotalTasks} tasks
-                        </Link>
-                      </>
-                    )}
+                    <span className="inline-flex items-center gap-1">
+                      <Flame size={13} className="text-amber-500" />
+                      <strong className="text-foreground">{streak}d</strong> streak
+                    </span>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2 text-xs">
+                    <button
+                      type="button"
+                      onClick={() => setIsMissedRecoveryOpen(true)}
+                      className="rounded-xl border border-border bg-background px-3 py-1.5 text-foreground hover:bg-muted transition inline-flex items-center gap-1.5 font-semibold cursor-pointer"
+                      data-testid="button-dashboard-missed-recovery"
+                    >
+                      <RotateCcw size={13} className="text-muted-foreground" />
+                      <span>Missed a Day?</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => setIsManageSubjectsOpen(true)}
+                      className="rounded-xl border border-border bg-background px-3 py-1.5 text-foreground hover:bg-muted transition inline-flex items-center gap-1.5 font-semibold cursor-pointer"
+                      data-testid="button-dashboard-manage-subjects"
+                    >
+                      <Settings size={13} className="text-muted-foreground" />
+                      <span>Subjects</span>
+                    </button>
                   </div>
                 </div>
               </div>
 
-              {/* Action Buttons: High-clarity Primary CTA + Secondary Tools */}
-              <div className="flex flex-wrap items-center gap-2 font-mono text-xs shrink-0">
-                <Link
-                  href="/roadmap"
-                  className="rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2.5 transition flex items-center gap-1.5 font-bold shadow-xs btn-press whitespace-nowrap shrink-0"
-                  data-testid="link-dashboard-syllabus-map"
-                >
-                  <CalendarDays size={13} />
-                  <span>Recovery Route ({plan.planDuration || plan.days?.length || 7}D)</span>
-                </Link>
+              {/* Right: Uxcel-Style "Jump Back In" Focal Card */}
+              <div className="lg:col-span-5 rounded-2xl border border-primary/25 bg-primary/[0.04] p-3.5 sm:p-5 flex flex-col justify-between gap-3 sm:gap-4">
+                <div className="space-y-1 sm:space-y-1.5">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="font-semibold text-primary">Up Next in Your Track</span>
+                    {nextChapterTarget && (
+                      <span className={`font-semibold ${getSubjectBarColor(nextChapterTarget.subject).text}`}>
+                        {nextChapterTarget.subject}
+                      </span>
+                    )}
+                  </div>
+                  <h2 className="font-display text-base sm:text-lg font-extrabold tracking-tight text-foreground line-clamp-2">
+                    {nextChapterTarget ? nextChapterTarget.topic : 'All selected chapters completed!'}
+                  </h2>
+                  <p className="text-xs text-muted-foreground line-clamp-2 sm:line-clamp-none">
+                    {nextChapterTarget
+                      ? 'Open interactive NCERT concepts, video sprints, and verification quizzes.'
+                      : 'Head to Revision to keep concepts sharp for board exams.'}
+                  </p>
+                </div>
 
-                <Link
-                  href={nextChapterTarget ? `/study?chapter=${nextChapterTarget.chapterId}` : '/study'}
-                  className="rounded-lg border border-indigo-500/35 bg-indigo-500/10 px-3.5 py-2.5 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-500/20 transition flex items-center gap-1.5 font-semibold btn-press whitespace-nowrap shrink-0"
-                >
-                  <Play size={13} className="fill-current" />
-                  <span>Learn &amp; Test</span>
-                </Link>
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <Link
+                    href={nextChapterTarget ? `/study?chapter=${nextChapterTarget.chapterId}` : '/study'}
+                    className="flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground px-4 py-2.5 text-xs font-bold uxcel-cta transition whitespace-nowrap"
+                  >
+                    <Play size={13} className="fill-current" />
+                    <span>Continue Learning</span>
+                  </Link>
 
-                <button
-                  type="button"
-                  onClick={() => setIsMissedRecoveryOpen(true)}
-                  className="rounded-lg border border-border bg-background px-3 py-2.5 text-foreground hover:bg-muted transition flex items-center gap-1.5 font-medium btn-press whitespace-nowrap shrink-0"
-                  data-testid="button-dashboard-missed-recovery"
-                >
-                  <RotateCcw size={13} className="text-muted-foreground" />
-                  <span>Missed a Day?</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => setIsManageSubjectsOpen(true)}
-                  className="rounded-lg border border-border bg-background px-3 py-2.5 text-foreground hover:bg-muted transition flex items-center gap-1.5 btn-press whitespace-nowrap shrink-0"
-                  data-testid="button-dashboard-manage-subjects"
-                >
-                  <Settings size={13} className="text-muted-foreground" />
-                  <span>Subjects</span>
-                </button>
+                  <Link
+                    href="/roadmap"
+                    className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-border bg-card hover:bg-muted px-3.5 py-2.5 text-xs font-semibold text-foreground transition whitespace-nowrap"
+                    data-testid="link-dashboard-syllabus-map"
+                  >
+                    <CalendarDays size={13} className="text-emerald-600 dark:text-emerald-400" />
+                    <span>Route ({plan.planDuration || plan.days?.length || 7}D)</span>
+                  </Link>
+                </div>
               </div>
             </div>
 
-            {/* Strictly Separated Engine Metrics: Clearance vs Mastery vs Retention */}
+            {/* 4 Clean Skill & Health Metric Tiles */}
             <div
-              className="grid grid-cols-2 lg:grid-cols-4 gap-3 border-t border-border pt-4"
+              className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3.5 border-t border-border pt-3.5 sm:pt-5"
               data-testid="grid-dashboard-separated-metrics"
             >
-              <div className="rounded-lg border border-border bg-muted/20 px-3.5 py-2.5">
-                <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
-                  <span>Backlog Clearance</span>
-                  <CheckSquare size={12} className="text-sky-500" />
+              <div className="rounded-xl border border-border bg-background p-2.5 sm:p-3.5 space-y-1.5 sm:space-y-2">
+                <div className="flex items-center justify-between text-[11px] sm:text-xs text-muted-foreground font-medium">
+                  <span className="truncate pr-1">Backlog Clearance</span>
+                  <CheckSquare size={13} className="text-sky-500 shrink-0" />
                 </div>
-                <p className="mt-1 font-mono text-xl font-bold text-foreground tabular-nums">
+                <p className="font-mono text-lg sm:text-2xl font-extrabold text-foreground tabular-nums">
                   {analytics.backlogClearancePercent}%
                 </p>
-                <p className="text-[11px] font-mono text-muted-foreground tabular-nums">
+                <div className="h-1.5 w-full rounded-full bg-muted overflow-hidden">
+                  <div
+                    className="h-full rounded-full bg-sky-500 progress-bar-smooth"
+                    style={{ width: `${analytics.backlogClearancePercent}%` }}
+                  />
+                </div>
+                <p className="text-[10px] sm:text-[11px] text-muted-foreground tabular-nums truncate">
                   {analytics.completedObjectivesCount}/{analytics.totalObjectivesCount} studied objectives
                 </p>
               </div>
 
-              <div className="rounded-lg border border-border bg-muted/20 px-3.5 py-2.5">
-                <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
-                  <span>Concept Mastery</span>
-                  <ShieldCheck size={12} className="text-emerald-500" />
+              <div className="rounded-xl border border-border bg-background p-2.5 sm:p-3.5 space-y-1.5 sm:space-y-2">
+                <div className="flex items-center justify-between text-[11px] sm:text-xs text-muted-foreground font-medium">
+                  <span className="truncate pr-1">Concept Mastery</span>
+                  <ShieldCheck size={13} className="text-emerald-500 shrink-0" />
                 </div>
-                <p className="mt-1 font-mono text-xl font-bold text-foreground tabular-nums">
+                <p className="font-mono text-lg sm:text-2xl font-extrabold text-foreground tabular-nums">
                   {analytics.conceptMasteryPercent}%
                 </p>
-                <p className="text-[11px] font-mono text-muted-foreground tabular-nums">
+                <div className="h-1.5 w-full rounded-full bg-muted overflow-hidden">
+                  <div
+                    className="h-full rounded-full bg-emerald-500 progress-bar-smooth"
+                    style={{ width: `${analytics.conceptMasteryPercent}%` }}
+                  />
+                </div>
+                <p className="text-[10px] sm:text-[11px] text-muted-foreground tabular-nums truncate">
                   {analytics.verifiedObjectivesCount} verified · {analytics.masteredChaptersCount}/{analytics.totalBacklogChapters} mastered
                 </p>
               </div>
 
               <Link
                 href="/revision"
-                className="rounded-lg border border-border bg-muted/20 hover:bg-muted/40 px-3.5 py-2.5 transition"
+                className="rounded-xl border border-border bg-background hover:border-amber-500/40 p-2.5 sm:p-3.5 space-y-1.5 sm:space-y-2 transition"
               >
-                <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
-                  <span>Retention Health</span>
-                  <RotateCcw size={12} className="text-amber-500" />
+                <div className="flex items-center justify-between text-[11px] sm:text-xs text-muted-foreground font-medium">
+                  <span className="truncate pr-1">Retention Health</span>
+                  <RotateCcw size={13} className="text-amber-500 shrink-0" />
                 </div>
-                <p className="mt-1 font-mono text-xl font-bold text-foreground tabular-nums">
+                <p className="font-mono text-lg sm:text-2xl font-extrabold text-foreground tabular-nums">
                   {analytics.retentionHealthPercent}%
                 </p>
-                <p className="text-[11px] font-mono text-muted-foreground tabular-nums">
+                <div className="h-1.5 w-full rounded-full bg-muted overflow-hidden">
+                  <div
+                    className="h-full rounded-full bg-amber-500 progress-bar-smooth"
+                    style={{ width: `${analytics.retentionHealthPercent}%` }}
+                  />
+                </div>
+                <p className="text-[10px] sm:text-[11px] text-muted-foreground tabular-nums truncate">
                   {analytics.pendingRevisionsCount} pending {analytics.pendingRevisionsCount === 1 ? 'revision' : 'revisions'}
                 </p>
               </Link>
 
               <Link
                 href="/analytics"
-                className="rounded-lg border border-border bg-muted/20 hover:bg-muted/40 px-3.5 py-2.5 transition"
+                className="rounded-xl border border-border bg-background hover:border-primary/40 p-2.5 sm:p-3.5 space-y-1.5 sm:space-y-2 transition flex flex-col justify-between"
               >
-                <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
-                  <span>Weak Concepts</span>
-                  <BrainCircuit size={12} className="text-rose-500" />
+                <div className="flex items-center justify-between text-[11px] sm:text-xs text-muted-foreground font-medium">
+                  <span className="truncate pr-1">Weak Concepts</span>
+                  <BrainCircuit size={13} className="text-rose-500 shrink-0" />
                 </div>
-                <p className="mt-1 font-mono text-xl font-bold text-foreground tabular-nums">
+                <p className="font-mono text-lg sm:text-2xl font-extrabold text-foreground tabular-nums">
                   {analytics.weakConcepts.length}
                 </p>
-                <p className="text-[11px] font-mono text-indigo-600 dark:text-indigo-400">
+                <p className="text-[10px] sm:text-[11px] font-semibold text-primary">
                   Open Analytics →
                 </p>
               </Link>
             </div>
 
-            {/* PW-Style Subject-Wise Backlog Breakdown Strip (Flat grid inside hairline dividers) */}
+            {/* Uxcel-Style Subject Skill Progress Strip */}
             {subjectBreakdownList.length > 0 && (
-              <div className="border-t border-border pt-4">
-                <div className="flex items-center justify-between mb-3">
-                  <span className="text-[11px] font-mono font-semibold uppercase tracking-wider text-muted-foreground">
-                    Subject Backlog Progress
+              <div className="border-t border-border pt-3.5 sm:pt-5">
+                <div className="flex items-center justify-between mb-2 sm:mb-3">
+                  <span className="text-xs font-bold text-foreground">
+                    Subject Skill Progress
                   </span>
                   <button
                     type="button"
@@ -854,13 +959,13 @@ export function Dashboard() {
                       setChapterSubjectFilter('All');
                       setWorkspaceView('chapters');
                     }}
-                    className="text-xs font-mono font-semibold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer"
+                    className="text-xs font-semibold text-primary hover:underline cursor-pointer"
                   >
-                    Manage all {totalItemsCount} chapters →
+                    View all {totalItemsCount} chapters →
                   </button>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3">
                   {subjectBreakdownList.map((item) => {
                     const colors = getSubjectBarColor(item.subject);
                     return (
@@ -871,17 +976,17 @@ export function Dashboard() {
                           setChapterSubjectFilter(item.subject);
                           setWorkspaceView('chapters');
                         }}
-                        className="group text-left py-1.5 px-2 -mx-2 rounded-lg hover:bg-muted/40 transition cursor-pointer"
+                        className="group rounded-xl border border-border bg-background hover:border-primary/40 p-2.5 sm:p-3.5 text-left transition cursor-pointer"
                       >
-                        <div className="flex items-center justify-between text-xs mb-1.5">
-                          <span className={`font-semibold ${colors.text}`}>{item.subject}</span>
-                          <span className="font-mono tabular-nums text-[11px] text-muted-foreground">
-                            <strong className="text-foreground">{item.pending}</strong>/{item.total} left
+                        <div className="flex items-center justify-between gap-1 text-[11px] sm:text-xs mb-1.5 sm:mb-2">
+                          <span className={`font-bold truncate ${colors.text}`}>{item.subject}</span>
+                          <span className="font-mono tabular-nums text-[10px] sm:text-[11px] text-muted-foreground shrink-0">
+                            <strong className="text-foreground">{item.pending}</strong>/{item.total}
                           </span>
                         </div>
-                        <div className="h-1.5 w-full rounded-full bg-muted overflow-hidden">
+                        <div className="h-1.5 sm:h-2 w-full rounded-full bg-muted overflow-hidden">
                           <div
-                            className={`h-full ${colors.bar} progress-bar-smooth`}
+                            className={`h-full rounded-full ${colors.bar} progress-bar-smooth`}
                             style={{ width: `${item.percent}%` }}
                           />
                         </div>
@@ -891,32 +996,11 @@ export function Dashboard() {
                 </div>
               </div>
             )}
-
-            {/* Quiet Unboxed Runway Metadata Strip */}
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 border-t border-border pt-3 text-xs font-mono text-muted-foreground tabular-nums">
-              <span>
-                Daily routine: <strong className="text-foreground">{dailyHoursTarget}h/day</strong>
-              </span>
-              <span aria-hidden="true">·</span>
-              <span>
-                Sprint: <strong className="text-foreground">{plan.planDuration || plan.days?.length || 7}-Day Route</strong>
-              </span>
-              <span aria-hidden="true">·</span>
-              <span>
-                Exam: <strong className="text-foreground">{examDateStr || 'CBSE 2027'}</strong>
-                {daysToExam !== null ? ` (${daysToExam}d left)` : ''}
-              </span>
-              <span aria-hidden="true">·</span>
-              <span className="inline-flex items-center gap-1">
-                <Flame size={12} className="text-amber-500" />
-                Streak: <strong className="text-foreground">{streak}d</strong>
-              </span>
-            </div>
           </div>
         </section>
       )}
 
-      {/* PWA App Install Banner (auto-hides if unsupported or installed) */}
+      {/* PWA App Install Banner */}
       <PWAInstallButton variant="banner" />
 
       {/* BACKLOG RECOVERY MODE */}
@@ -932,26 +1016,30 @@ export function Dashboard() {
 
       {/* WORKSPACE MAIN STAGE */}
       <section className="space-y-4" aria-labelledby="heading-todays-focus">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-4">
             <h1 id="heading-todays-focus" className="text-sm font-semibold tracking-tight text-foreground sr-only">
               Dashboard Study Workspace
             </h1>
 
             {plan ? (
-              <div className="flex items-center gap-1" role="tablist" aria-label="Workspace view switcher">
+              <div
+                className="inline-flex max-w-full items-center gap-1 overflow-x-auto no-scrollbar rounded-xl border border-border bg-card p-1"
+                role="tablist"
+                aria-label="Workspace view switcher"
+              >
                 <button
                   type="button"
                   role="tab"
                   aria-selected={workspaceView === 'today'}
                   onClick={() => setWorkspaceView('today')}
-                  className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
+                  className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 sm:px-3.5 py-1.5 text-[11.5px] sm:text-xs font-semibold transition cursor-pointer whitespace-nowrap ${
                     workspaceView === 'today'
-                      ? 'bg-indigo-600/12 text-indigo-700 dark:text-indigo-300'
-                      : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'
+                      ? 'bg-primary text-primary-foreground shadow-2xs'
+                      : 'text-muted-foreground hover:text-foreground'
                   }`}
                 >
-                  <ListChecks size={14} />
+                  <ListChecks size={13} />
                   <span>Today&apos;s Study Plan</span>
                 </button>
 
@@ -960,13 +1048,13 @@ export function Dashboard() {
                   role="tab"
                   aria-selected={workspaceView === 'chapters'}
                   onClick={() => setWorkspaceView('chapters')}
-                  className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition cursor-pointer tabular-nums ${
+                  className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 sm:px-3.5 py-1.5 text-[11.5px] sm:text-xs font-semibold transition cursor-pointer tabular-nums whitespace-nowrap ${
                     workspaceView === 'chapters'
-                      ? 'bg-indigo-600/12 text-indigo-700 dark:text-indigo-300'
-                      : 'text-muted-foreground hover:text-foreground hover:bg-muted/50'
+                      ? 'bg-primary text-primary-foreground shadow-2xs'
+                      : 'text-muted-foreground hover:text-foreground'
                   }`}
                 >
-                  <TableIcon size={14} />
+                  <TableIcon size={13} />
                   <span>Backlog Chapters ({totalItemsCount})</span>
                 </button>
               </div>
@@ -981,7 +1069,7 @@ export function Dashboard() {
           {!plan && (
             <Link
               href="/onboarding?reset=true"
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline"
               data-testid="button-create-first-plan"
             >
               <span>Create Recovery Plan</span>
@@ -991,18 +1079,18 @@ export function Dashboard() {
         </div>
 
         {/* Explicit Loading / Error / Empty / Active Focus States */}
-        {(authLoading || ((isLoadingWorkspace || isHydratingAuth) && !plan)) ? (
+        {authLoading || ((isLoadingWorkspace || isHydratingAuth) && !plan) ? (
           <div
-            className="rounded-xl border border-border bg-card/50 py-14 px-6 text-center space-y-2"
+            className="uxcel-card py-14 px-6 text-center space-y-2"
             data-testid="banner-workspace-loading"
           >
-            <Loader2 size={20} className="mx-auto animate-spin text-indigo-500" />
-            <p className="text-sm font-medium text-foreground">Loading your workspace from cloud...</p>
+            <Loader2 size={20} className="mx-auto animate-spin text-primary" />
+            <p className="text-sm font-semibold text-foreground">Loading your workspace...</p>
             <p className="text-xs text-muted-foreground">Fetching your saved study plans and chapter progress.</p>
           </div>
         ) : workspaceError && !plan ? (
           <div
-            className="rounded-xl border border-rose-500/30 bg-rose-500/5 py-10 px-6 text-center space-y-3"
+            className="rounded-2xl border border-rose-500/30 bg-rose-500/5 py-10 px-6 text-center space-y-3"
             data-testid="banner-workspace-error"
           >
             <AlertTriangle size={22} className="mx-auto text-rose-500" />
@@ -1016,7 +1104,7 @@ export function Dashboard() {
                   setIsLoadingWorkspace(true);
                   void syncDataNow().finally(() => setIsLoadingWorkspace(false));
                 }}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 text-white px-4 py-2 text-xs font-semibold hover:bg-indigo-500 transition"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-primary text-primary-foreground px-4 py-2 text-xs font-semibold hover:bg-primary/90 transition"
               >
                 <RefreshCw size={13} />
                 <span>Retry Sync</span>
@@ -1025,19 +1113,19 @@ export function Dashboard() {
           </div>
         ) : !plan ? (
           <div
-            className="rounded-xl border border-dashed border-border bg-card/40 py-14 px-6 text-center space-y-3"
+            className="rounded-2xl border border-dashed border-border bg-card py-14 px-6 text-center space-y-3"
             data-testid="banner-no-plan"
           >
-            <p className="text-sm font-semibold text-foreground">
-              Nothing scheduled yet — build your backlog recovery plan
+            <p className="text-base font-bold text-foreground">
+              Build your personalized backlog recovery plan
             </p>
             <p className="text-xs text-muted-foreground max-w-md mx-auto">
-              Pick the exact chapters in your backlog and set your daily hours to generate your personalized study plan.
+              Pick the exact chapters in your backlog and set your daily hours to generate your structured study hub.
             </p>
             <div className="pt-1">
               <Link
                 href="/onboarding?reset=true"
-                className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white font-semibold px-4 py-2 text-xs transition"
+                className="inline-flex items-center gap-2 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground font-bold px-5 py-2.5 text-xs uxcel-cta transition"
               >
                 <span>Create Your Recovery Plan</span>
                 <ArrowRight size={14} />
@@ -1045,8 +1133,8 @@ export function Dashboard() {
             </div>
           </div>
         ) : (
-          <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_310px] lg:items-start">
-            <div className="space-y-5 min-w-0">
+          <div className="grid gap-4 sm:gap-6 lg:grid-cols-[minmax(0,1fr)_316px] lg:items-start">
+            <div className="space-y-4 sm:space-y-5 min-w-0">
               {workspaceView === 'today' ? (
                 <>
                   {todayIsRest ? (
@@ -1073,27 +1161,27 @@ export function Dashboard() {
                     <button
                       type="button"
                       onClick={handleToggleRestToday}
-                      className="focus-ring inline-flex items-center gap-2 text-xs font-mono text-muted-foreground hover:text-foreground cursor-pointer"
+                      className="focus-ring inline-flex items-center gap-2 text-xs font-medium text-muted-foreground hover:text-foreground cursor-pointer text-left"
                       data-testid="button-take-rest-day"
                     >
-                      <RotateCcw size={13} />
+                      <RotateCcw size={13} className="shrink-0" />
                       <span>Need a deliberate rest day? Shift today&apos;s schedule forward without penalty.</span>
                     </button>
                   )}
                 </>
               ) : (
-                /* Notion-Style Database Table View of Exact Selected Backlog Chapters */
-                <div className="rounded-xl border border-border bg-card overflow-hidden">
-                  <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-muted/25 px-4 py-3">
-                    <div className="flex items-center gap-1.5 overflow-x-auto">
+                /* Clean Chapter Database Table */
+                <div className="uxcel-card overflow-hidden">
+                  <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3 border-b border-border bg-muted/25 px-3 py-2 sm:px-4 sm:py-3">
+                    <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar max-w-full">
                       {['All', ...subjectBreakdownList.map((s) => s.subject)].map((sub) => (
                         <button
                           key={sub}
                           type="button"
                           onClick={() => setChapterSubjectFilter(sub)}
-                          className={`rounded-md px-2.5 py-1 text-xs font-medium whitespace-nowrap transition cursor-pointer ${
+                          className={`rounded-lg px-2.5 py-1 text-xs font-semibold whitespace-nowrap transition cursor-pointer ${
                             chapterSubjectFilter === sub
-                              ? 'bg-foreground text-background font-semibold'
+                              ? 'bg-foreground text-background'
                               : 'text-muted-foreground hover:bg-muted hover:text-foreground'
                           }`}
                         >
@@ -1102,8 +1190,8 @@ export function Dashboard() {
                       ))}
                     </div>
 
-                    <span className="font-mono tabular-nums text-[11px] text-muted-foreground">
-                      Showing {filteredTableItems.length} of {totalItemsCount} selected
+                    <span className="tabular-nums text-[11px] sm:text-xs text-muted-foreground font-medium">
+                      Showing {filteredTableItems.length} of {totalItemsCount}
                     </span>
                   </div>
 
@@ -1126,7 +1214,7 @@ export function Dashboard() {
                         return (
                           <div
                             key={item.chapterId || item.id}
-                            className={`flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 py-3 text-xs transition ${
+                            className={`flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 px-3 py-2.5 sm:px-4 sm:py-3.5 text-xs transition ${
                               isDone ? 'bg-muted/15 opacity-90' : 'hover:bg-muted/20'
                             }`}
                           >
@@ -1139,13 +1227,13 @@ export function Dashboard() {
                                     isDone ? 'not_started' : 'completed'
                                   )
                                 }
-                                className="mt-0.5 sm:mt-0 text-muted-foreground hover:text-indigo-600 transition shrink-0 cursor-pointer"
+                                className="mt-0.5 sm:mt-0 text-muted-foreground hover:text-primary transition shrink-0 cursor-pointer"
                                 aria-label={isDone ? 'Mark chapter incomplete' : 'Mark chapter complete'}
                               >
                                 {isDone ? (
-                                  <CheckCircle2 size={17} className="text-emerald-600 dark:text-emerald-400" />
+                                  <CheckCircle2 size={18} className="text-emerald-600 dark:text-emerald-400" />
                                 ) : (
-                                  <span className="inline-flex h-4 w-4 items-center justify-center rounded border border-border font-mono text-[10px]">
+                                  <span className="inline-flex h-5 w-5 items-center justify-center rounded-md border border-border font-mono text-[10px]">
                                     {idx + 1}
                                   </span>
                                 )}
@@ -1153,13 +1241,13 @@ export function Dashboard() {
 
                               <div className="min-w-0 flex-1">
                                 <p
-                                  className={`font-semibold text-sm truncate ${
+                                  className={`font-semibold text-[13.5px] sm:text-sm break-words sm:truncate ${
                                     isDone ? 'line-through text-muted-foreground' : 'text-foreground'
                                   }`}
                                 >
                                   {item.topic}
                                 </p>
-                                <div className="font-mono tabular-nums text-[11px] text-muted-foreground flex items-center gap-1.5 flex-wrap">
+                                <div className="tabular-nums text-[11px] text-muted-foreground flex items-center gap-1.5 flex-wrap mt-0.5">
                                   <span className={`font-semibold ${subColors.text}`}>
                                     {item.subject}
                                   </span>
@@ -1185,13 +1273,13 @@ export function Dashboard() {
                               </div>
                             </div>
 
-                            <div className="flex items-center gap-2 shrink-0 self-end sm:self-center">
+                            <div className="flex w-full sm:w-auto flex-wrap items-center justify-end gap-1.5 sm:gap-2 shrink-0">
                               <select
                                 value={resolvedStatus}
                                 onChange={(e) =>
                                   handleChangeChapterStatus(item, e.target.value as BacklogStatus)
                                 }
-                                className="rounded-md border border-border bg-background px-2 py-1 text-xs font-mono text-foreground focus:outline-hidden"
+                                className="rounded-lg border border-border bg-background px-2 py-1 text-xs font-medium text-foreground focus:outline-hidden"
                                 aria-label={`Status for ${item.topic}`}
                               >
                                 {Object.entries(STATUS_LABELS).map(([val, label]) => (
@@ -1203,7 +1291,7 @@ export function Dashboard() {
 
                               <Link
                                 href={`/study?chapter=${item.chapterId}`}
-                                className="inline-flex items-center gap-1 rounded-md border border-indigo-600/30 bg-indigo-600/10 hover:bg-indigo-600 hover:text-white text-indigo-700 dark:text-indigo-300 px-2.5 py-1 text-xs font-mono font-semibold transition whitespace-nowrap"
+                                className="inline-flex items-center gap-1 rounded-lg border border-primary/30 bg-primary/10 hover:bg-primary hover:text-primary-foreground text-primary px-2.5 py-1 text-xs font-semibold transition whitespace-nowrap"
                               >
                                 <span>Study</span>
                                 <Play size={10} className="fill-current" />
@@ -1211,7 +1299,7 @@ export function Dashboard() {
 
                               <Link
                                 href={`/study?chapter=${item.chapterId}&tab=verify`}
-                                className="inline-flex items-center gap-1 rounded-md border border-emerald-600/30 bg-emerald-600/10 hover:bg-emerald-600 hover:text-white text-emerald-700 dark:text-emerald-300 px-2.5 py-1 text-xs font-mono font-semibold transition whitespace-nowrap"
+                                className="inline-flex items-center gap-1 rounded-lg border border-emerald-600/30 bg-emerald-600/10 hover:bg-emerald-600 hover:text-white text-emerald-700 dark:text-emerald-300 px-2.5 py-1 text-xs font-semibold transition whitespace-nowrap"
                               >
                                 <span>Verify</span>
                               </Link>
@@ -1223,14 +1311,14 @@ export function Dashboard() {
                   )}
 
                   {advisoryPrereqCount > 0 && (
-                    <div className="border-t border-border bg-muted/20 px-4 py-2.5 flex items-center justify-between text-xs text-muted-foreground">
+                    <div className="border-t border-border bg-muted/20 px-3 sm:px-4 py-2.5 flex items-center justify-between text-xs text-muted-foreground">
                       <span>
                         +{advisoryPrereqCount} recommended prerequisite {advisoryPrereqCount === 1 ? 'foundation' : 'foundations'} available (kept separate from your {totalItemsCount} backlog {totalItemsCount === 1 ? 'chapter' : 'chapters'}).
                       </span>
                       <button
                         type="button"
                         onClick={() => setIsPrereqMapOpen(true)}
-                        className="font-mono font-semibold text-indigo-600 dark:text-indigo-400 hover:underline shrink-0 ml-2 cursor-pointer"
+                        className="font-semibold text-primary hover:underline shrink-0 ml-2 cursor-pointer"
                       >
                         View Map
                       </button>
@@ -1241,19 +1329,19 @@ export function Dashboard() {
             </div>
 
             {/* Right Sidebar: Study Launchpad & Recent Study Blocks */}
-            <aside className="space-y-5">
+            <aside className="space-y-3.5 sm:space-y-5">
               <section
-                className="rounded-xl border border-border bg-card p-4 space-y-3 font-mono text-xs"
+                className="uxcel-card p-3.5 sm:p-5 space-y-3 text-xs"
                 data-testid="card-quick-actions"
               >
-                <span className="text-[10px] uppercase tracking-wider text-muted-foreground font-bold block">
+                <span className="text-xs font-bold text-foreground block">
                   Study Launchpad
                 </span>
 
                 <div className="grid gap-2">
                   <Link
                     href={nextChapterTarget ? `/study?chapter=${nextChapterTarget.chapterId}` : '/study'}
-                    className="focus-ring flex items-center justify-between rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white px-3.5 py-2.5 text-xs font-bold transition shadow-xs"
+                    className="focus-ring flex items-center justify-between rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground px-3.5 py-2.5 text-xs font-bold uxcel-cta transition"
                     data-testid="link-quick-study"
                   >
                     <span>Open Learn &amp; Test</span>
@@ -1262,15 +1350,15 @@ export function Dashboard() {
 
                   <Link
                     href="/roadmap"
-                    className="flex items-center justify-between rounded-lg border border-border bg-background hover:bg-muted px-3 py-2 text-xs text-foreground font-medium transition"
+                    className="flex items-center justify-between rounded-xl border border-border bg-background hover:bg-muted px-3 py-2 text-xs text-foreground font-semibold transition"
                   >
                     <span>Recovery Route Roadmap</span>
-                    <Compass size={13} className="text-emerald-500" />
+                    <Compass size={14} className="text-emerald-500" />
                   </Link>
 
                   <Link
                     href="/revision"
-                    className="flex items-center justify-between rounded-lg border border-border bg-background hover:bg-muted px-3 py-2 text-xs text-foreground font-medium transition tabular-nums"
+                    className="flex items-center justify-between rounded-xl border border-border bg-background hover:bg-muted px-3 py-2 text-xs text-foreground font-semibold transition tabular-nums"
                   >
                     <span>
                       Spaced Revision
@@ -1278,37 +1366,37 @@ export function Dashboard() {
                         ? ` (${analytics.pendingRevisionsCount} due)`
                         : ''}
                     </span>
-                    <RotateCcw size={13} className="text-amber-500" />
+                    <RotateCcw size={14} className="text-amber-500" />
                   </Link>
 
                   <Link
                     href="/analytics"
-                    className="flex items-center justify-between rounded-lg border border-border bg-background hover:bg-muted px-3 py-2 text-xs text-foreground font-medium transition"
+                    className="flex items-center justify-between rounded-xl border border-border bg-background hover:bg-muted px-3 py-2 text-xs text-foreground font-semibold transition"
                   >
                     <span>Analytics &amp; Weak Concepts</span>
-                    <BarChart3 size={13} className="text-violet-500" />
+                    <BarChart3 size={14} className="text-primary" />
                   </Link>
 
                   <Link
                     href="/plans"
-                    className="flex items-center justify-between rounded-lg border border-border bg-background hover:bg-muted px-3 py-2 text-xs text-foreground font-medium transition"
+                    className="flex items-center justify-between rounded-xl border border-border bg-background hover:bg-muted px-3 py-2 text-xs text-foreground font-semibold transition"
                   >
                     <span>Manage Study Plans</span>
-                    <Layers size={13} className="text-muted-foreground" />
+                    <Layers size={14} className="text-muted-foreground" />
                   </Link>
 
                   <button
                     type="button"
                     onClick={() => setIsPrereqMapOpen(true)}
-                    className="flex items-center justify-between rounded-lg border border-border bg-background px-3 py-2 text-xs text-foreground hover:bg-muted text-left transition cursor-pointer"
+                    className="flex items-center justify-between rounded-xl border border-border bg-background px-3 py-2 text-xs text-foreground hover:bg-muted font-semibold text-left transition cursor-pointer"
                   >
                     <span>Prerequisite Dependency Map</span>
-                    <GitFork size={13} className="text-muted-foreground" />
+                    <GitFork size={14} className="text-muted-foreground" />
                   </button>
                 </div>
 
                 {/* Single Clean Exam Pace Insight */}
-                <div className="border-t border-border pt-3 font-sans text-xs space-y-1">
+                <div className="border-t border-border pt-3 text-xs space-y-1">
                   <p className="text-foreground font-semibold leading-snug">
                     {primarySubjectPulse.subject}:{' '}
                     <span className="font-mono tabular-nums">
@@ -1317,7 +1405,7 @@ export function Dashboard() {
                     </span>{' '}
                     pending
                   </p>
-                  <p className="text-[11px] font-mono text-muted-foreground tabular-nums">
+                  <p className="text-[11px] text-muted-foreground tabular-nums">
                     {paceAnalysis.isOnTrack
                       ? `On track · ${paceAnalysis.bufferDays ?? 12}d buffer before exam`
                       : `Target pace: ${paceAnalysis.requiredChaptersPerWeek} ch/week`}
@@ -1358,14 +1446,14 @@ export function Dashboard() {
 
               {/* Recent Focus Sessions */}
               <section
-                className="rounded-xl border border-border bg-card p-4 space-y-2.5 font-mono text-xs"
+                className="uxcel-card p-4 sm:p-5 space-y-3 text-xs"
                 data-testid="card-recent-sessions"
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-[10px] uppercase tracking-wider text-muted-foreground font-bold">
+                  <span className="text-xs font-bold text-foreground">
                     Recent Study Blocks
                   </span>
-                  <TimerReset size={13} className="text-muted-foreground" />
+                  <TimerReset size={14} className="text-muted-foreground" />
                 </div>
 
                 {sessions.slice(0, 4).length > 0 ? (
@@ -1382,17 +1470,17 @@ export function Dashboard() {
                       return (
                         <div
                           key={s.id ? `recent-${s.id}-${index}` : `recent-${index}`}
-                          className="pt-1.5 first:pt-0 flex items-center justify-between text-xs"
+                          className="pt-2 first:pt-0 flex items-center justify-between text-xs"
                         >
                           <div className="min-w-0 pr-2">
-                            <p className="truncate font-medium text-foreground">
+                            <p className="truncate font-semibold text-foreground">
                               {ch?.title ?? 'Focused Session'}
                             </p>
-                            <p className="text-[10px] text-muted-foreground">
+                            <p className="text-[11px] text-muted-foreground">
                               {displayDate} · {s.mode || 'focus'}
                             </p>
                           </div>
-                          <span className="font-bold text-foreground shrink-0 tabular-nums">
+                          <span className="font-mono font-bold text-foreground shrink-0 tabular-nums">
                             {s.minutes}m
                           </span>
                         </div>
@@ -1400,7 +1488,7 @@ export function Dashboard() {
                     })}
                   </div>
                 ) : (
-                  <p className="text-[11px] text-muted-foreground font-sans leading-relaxed">
+                  <p className="text-xs text-muted-foreground leading-relaxed">
                     No focus blocks logged yet. Start one 25-minute block in the Focus Room to build momentum.
                   </p>
                 )}

@@ -7,8 +7,10 @@ import {
   readPlan,
   readCompleted,
   readStudySessions,
+  readLoggedInSeconds,
   type StudentPlan,
 } from '@/lib/storage';
+import { formatLoggedInDuration } from '@/lib/ist-time';
 import { readProgression } from '@/lib/progression/progression-service';
 import { getAcademicRankTitle } from '@/lib/progression/levels';
 import { type AcademicSession } from '@/lib/curriculum/types';
@@ -126,6 +128,20 @@ export function Account() {
   const studySessions = useMemo(() => readStudySessions(activeUserId), [activeUserId]);
   const progression = useMemo(() => readProgression(activeUserId), [activeUserId]);
   const eduProfile = useMemo(() => readEducationProfile(activeUserId), [activeUserId]);
+  const [loggedInSeconds, setLoggedInSeconds] = useState<number>(() =>
+    readLoggedInSeconds(activeUserId)
+  );
+
+  useEffect(() => {
+    setLoggedInSeconds(readLoggedInSeconds(activeUserId));
+    const refreshTime = () => setLoggedInSeconds(readLoggedInSeconds(activeUserId));
+    window.addEventListener('backlogos-session-time-updated', refreshTime);
+    window.addEventListener('storage', refreshTime);
+    return () => {
+      window.removeEventListener('backlogos-session-time-updated', refreshTime);
+      window.removeEventListener('storage', refreshTime);
+    };
+  }, [activeUserId]);
 
   // Sync form state when user changes or edit mode opens
   useEffect(() => {
@@ -232,6 +248,7 @@ export function Account() {
       completedChapters,
       studySessions,
       progression,
+      totalLoggedInSeconds: loggedInSeconds,
       exportedAt: new Date().toISOString(),
       platform: 'BacklogOS EdTech',
     };
@@ -256,22 +273,23 @@ export function Account() {
   };
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-6 sm:px-6 sm:py-8 font-sans space-y-6">
+    <div className="mx-auto max-w-5xl px-3 py-3.5 sm:px-6 sm:py-8 font-sans space-y-4 sm:space-y-6">
       {/* Top Banner & Heading */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border pb-5">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 border-b border-border pb-3.5 sm:pb-5">
         <div>
-          <div className="flex items-center gap-2 mb-1">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-semibold text-primary font-mono">
-              <Sparkles size={12} />
+          <div className="flex items-center gap-2 mb-1 text-xs font-semibold">
+            <span className="inline-flex items-center gap-1 text-primary">
+              <Sparkles size={13} />
               <span>Student Workspace</span>
             </span>
-            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-xs font-semibold text-emerald-600 dark:text-emerald-400 font-mono">
-              <ShieldCheck size={12} />
+            <span className="text-muted-foreground">·</span>
+            <span className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400">
+              <ShieldCheck size={13} />
               <span>Database Isolated</span>
             </span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground">
-            My Account & Workspace
+          <h1 className="text-[clamp(1.25rem,5vw,1.875rem)] sm:text-3xl font-extrabold tracking-tight text-foreground leading-tight">
+            My Account &amp; Workspace
           </h1>
           <p className="text-xs sm:text-sm text-muted-foreground mt-0.5">
             Manage your CBSE profile, enrolled subjects, and track your personalized academic progress.
@@ -282,7 +300,7 @@ export function Account() {
           {!isEditing ? (
             <Button
               onClick={() => setIsEditing(true)}
-              className="gap-1.5 rounded-xl text-xs font-bold shadow-xs cursor-pointer"
+              className="uxcel-cta gap-1.5 rounded-xl text-xs font-semibold cursor-pointer"
             >
               <Edit3 size={14} />
               <span>Edit Profile</span>
@@ -330,25 +348,25 @@ export function Account() {
       )}
 
       {/* SECTION A & B: PROFILE CARD (VIEW OR EDIT MODE) */}
-      <div className="rounded-2xl border border-border bg-card p-5 sm:p-6 shadow-xs backdrop-blur-md">
+      <div className="uxcel-card p-3.5 sm:p-6">
         {!isEditing ? (
           /* VIEW MODE */
-          <div className="space-y-6">
-            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5">
-              <div className="flex items-center gap-4">
-                <div className="relative">
+          <div className="space-y-4 sm:space-y-6">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-5">
+              <div className="flex items-center gap-3 sm:gap-4 min-w-0">
+                <div className="relative shrink-0">
                   {user?.photoURL ? (
                     <img
                       src={user.photoURL}
                       alt={user.displayName || 'Student Avatar'}
-                      className="h-16 w-16 sm:h-20 sm:w-20 rounded-2xl object-cover ring-2 ring-primary/30 shadow-md bg-muted"
+                      className="h-14 w-14 sm:h-20 sm:w-20 rounded-2xl object-cover ring-2 ring-primary/30 shadow-md bg-muted"
                     />
                   ) : (
-                    <div className="h-16 w-16 sm:h-20 sm:w-20 rounded-2xl bg-gradient-to-br from-sky-500 to-indigo-600 text-white font-bold text-2xl grid place-items-center shadow-md">
+                    <div className="h-14 w-14 sm:h-20 sm:w-20 rounded-2xl bg-primary text-primary-foreground font-bold text-xl sm:text-2xl grid place-items-center shadow-md">
                       {(user?.displayName || user?.email || 'S').charAt(0).toUpperCase()}
                     </div>
                   )}
-                  <span className="absolute -bottom-1.5 -right-1.5 rounded-lg bg-primary text-primary-foreground px-1.5 py-0.5 text-[10px] font-mono font-bold shadow-xs">
+                  <span className="absolute -bottom-1.5 -right-1.5 rounded-lg bg-primary text-primary-foreground px-1.5 py-0.5 text-[10px] font-bold shadow-xs tabular-nums">
                     Cl {user?.grade || '11'}
                   </span>
                 </div>
@@ -359,13 +377,13 @@ export function Account() {
                       {user?.displayName || 'Student Aspirant'}
                     </h2>
                     {user?.isGuest && (
-                      <span className="rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 text-[10px] font-bold px-2 py-0.5">
-                        Guest Mode
+                      <span className="text-amber-600 dark:text-amber-400 text-xs font-semibold">
+                        · Guest Mode
                       </span>
                     )}
                   </div>
 
-                  <div className="mt-1 flex flex-wrap items-center gap-3 text-xs text-muted-foreground font-mono">
+                  <div className="mt-1 flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
                     {user?.email && (
                       <span className="flex items-center gap-1">
                         <Mail size={12} className="text-primary" />
@@ -373,7 +391,7 @@ export function Account() {
                       </span>
                     )}
                     <span className="flex items-center gap-1">
-                      <GraduationCap size={12} className="text-indigo-500" />
+                      <GraduationCap size={12} className="text-primary" />
                       <span>{user?.board || 'CBSE'} · Class {user?.grade || '11'}</span>
                     </span>
                     <span className="flex items-center gap-1">
@@ -400,10 +418,10 @@ export function Account() {
             {/* Enrolled Subjects & Badges */}
             <div className="pt-4 border-t border-border/60">
               <div className="text-xs font-semibold text-foreground mb-2.5 flex items-center justify-between">
-                <span className="uppercase tracking-wider font-mono text-[11px] text-muted-foreground">
+                <span className="text-xs font-semibold text-muted-foreground">
                   Enrolled CBSE Subjects
                 </span>
-                <span className="text-[11px] font-mono text-primary">
+                <span className="text-xs font-semibold text-primary tabular-nums">
                   {(user?.subjects?.length || eduProfile.enrolledSubjectIds?.length || 0)} Enrolled
                 </span>
               </div>
@@ -424,7 +442,7 @@ export function Account() {
                     >
                       <BookOpen size={12} className="text-primary" />
                       <span className="capitalize">{name}</span>
-                      {code && <span className="text-[10px] font-mono text-muted-foreground">{code}</span>}
+                      {code && <span className="text-[11px] text-muted-foreground tabular-nums">{code}</span>}
                     </span>
                   );
                 })}
@@ -432,28 +450,28 @@ export function Account() {
             </div>
 
             {/* Learning Preferences Snapshot */}
-            <div className="pt-4 border-t border-border/60 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-              <div className="rounded-xl border border-border/60 bg-muted/20 p-3">
-                <div className="text-[10px] font-mono uppercase text-muted-foreground">Daily Target</div>
-                <div className="text-sm font-bold text-foreground mt-0.5">
+            <div className="pt-3 sm:pt-4 border-t border-border/60 grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3 text-xs">
+              <div className="rounded-xl border border-border/70 bg-muted/20 p-2.5 sm:p-3.5">
+                <div className="text-[11px] sm:text-xs text-muted-foreground font-medium">Daily Target</div>
+                <div className="text-xs sm:text-sm font-bold text-foreground mt-0.5 tabular-nums">
                   {user?.learningPreferences?.dailyTargetHours || 4} Hours/Day
                 </div>
               </div>
-              <div className="rounded-xl border border-border/60 bg-muted/20 p-3">
-                <div className="text-[10px] font-mono uppercase text-muted-foreground">Study Intensity</div>
-                <div className="text-sm font-bold capitalize text-foreground mt-0.5">
+              <div className="rounded-xl border border-border/70 bg-muted/20 p-2.5 sm:p-3.5">
+                <div className="text-[11px] sm:text-xs text-muted-foreground font-medium">Study Intensity</div>
+                <div className="text-xs sm:text-sm font-bold capitalize text-foreground mt-0.5">
                   {user?.learningPreferences?.studyIntensity || 'Balanced'}
                 </div>
               </div>
-              <div className="rounded-xl border border-border/60 bg-muted/20 p-3">
-                <div className="text-[10px] font-mono uppercase text-muted-foreground">Focus Interval</div>
-                <div className="text-sm font-bold text-foreground mt-0.5">
+              <div className="rounded-xl border border-border/70 bg-muted/20 p-2.5 sm:p-3.5">
+                <div className="text-[11px] sm:text-xs text-muted-foreground font-medium">Focus Interval</div>
+                <div className="text-xs sm:text-sm font-bold text-foreground mt-0.5 tabular-nums">
                   {user?.learningPreferences?.focusInterval || 25} Min Pomodoro
                 </div>
               </div>
-              <div className="rounded-xl border border-border/60 bg-muted/20 p-3">
-                <div className="text-[10px] font-mono uppercase text-muted-foreground">Target Exam</div>
-                <div className="text-sm font-bold text-foreground mt-0.5 truncate">
+              <div className="rounded-xl border border-border/70 bg-muted/20 p-2.5 sm:p-3.5">
+                <div className="text-[11px] sm:text-xs text-muted-foreground font-medium">Target Exam</div>
+                <div className="text-xs sm:text-sm font-bold text-foreground mt-0.5 truncate">
                   {user?.learningPreferences?.targetExam || 'CBSE 2027'}
                 </div>
               </div>
@@ -704,23 +722,23 @@ export function Account() {
       {/* SECTION C: STUDENT WORKSPACE METRICS */}
       <div className="space-y-3">
         <div className="flex items-center justify-between">
-          <h2 className="text-sm font-bold uppercase tracking-wider text-muted-foreground font-mono flex items-center gap-1.5">
-            <Target size={14} className="text-primary" />
-            <span>Academic Performance & Metrics</span>
+          <h2 className="text-sm font-bold text-foreground flex items-center gap-1.5">
+            <Target size={15} className="text-primary" />
+            <span>Academic Performance &amp; Metrics</span>
           </h2>
-          <span className="text-[11px] font-mono text-muted-foreground">
+          <span className="text-xs text-muted-foreground">
             Isolated per Student UID
           </span>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3">
           {/* Card 1: Syllabus Progress */}
-          <div className="rounded-2xl border border-border bg-card p-4 shadow-2xs space-y-2">
-            <div className="flex items-center justify-between text-xs text-muted-foreground font-mono">
+          <div className="uxcel-card p-2.5 sm:p-4 space-y-1.5 sm:space-y-2">
+            <div className="flex items-center justify-between text-[11px] sm:text-xs text-muted-foreground font-medium">
               <span>Syllabus Recovery</span>
-              <BookOpen size={14} className="text-primary" />
+              <BookOpen size={14} className="text-primary shrink-0" />
             </div>
-            <div className="text-2xl font-black text-foreground">
+            <div className="text-lg sm:text-2xl font-extrabold text-foreground tabular-nums">
               {completionPercent}%
             </div>
             <div className="w-full bg-muted rounded-full h-1.5 overflow-hidden">
@@ -729,60 +747,81 @@ export function Account() {
                 style={{ width: `${completionPercent}%` }}
               />
             </div>
-            <div className="text-[11px] text-muted-foreground flex justify-between">
+            <div className="text-[11px] sm:text-xs text-muted-foreground flex justify-between tabular-nums">
               <span>{completedChaptersCount} Done</span>
-              <span>{totalChaptersCount} Total Units</span>
+              <span>{totalChaptersCount} Units</span>
             </div>
           </div>
 
-          {/* Card 2: Focus Hours */}
-          <div className="rounded-2xl border border-border bg-card p-4 shadow-2xs space-y-2">
-            <div className="flex items-center justify-between text-xs text-muted-foreground font-mono">
-              <span>Focus Room Time</span>
-              <Clock size={14} className="text-indigo-500" />
+          {/* Card 2: Total Time Logged In */}
+          <div
+            className="uxcel-card p-2.5 sm:p-4 space-y-1.5 sm:space-y-2"
+            data-testid="card-account-logged-in-time"
+          >
+            <div className="flex items-center justify-between text-[11px] sm:text-xs text-muted-foreground font-medium">
+              <span>Time Logged In</span>
+              <Clock size={14} className="text-emerald-500 shrink-0" />
             </div>
-            <div className="text-2xl font-black text-foreground">
-              {totalFocusHours} <span className="text-xs font-normal text-muted-foreground">hrs</span>
+            <div
+              className="text-lg sm:text-2xl font-extrabold text-foreground tabular-nums"
+              data-testid="text-account-logged-in-time"
+            >
+              {formatLoggedInDuration(loggedInSeconds)}
             </div>
-            <div className="text-[11px] text-muted-foreground flex items-center gap-1.5">
-              <Zap size={11} className="text-amber-500 shrink-0" />
-              <span>{studySessions.length} Study sessions completed</span>
+            <div className="text-[11px] sm:text-xs text-muted-foreground flex items-center gap-1">
+              <ShieldCheck size={12} className="text-emerald-500 shrink-0" />
+              <span className="truncate">{user?.isGuest ? 'This device' : 'Total logged in'}</span>
             </div>
           </div>
 
-          {/* Card 3: Daily Streak & XP */}
-          <div className="rounded-2xl border border-border bg-card p-4 shadow-2xs space-y-2">
-            <div className="flex items-center justify-between text-xs text-muted-foreground font-mono">
-              <span>Streak & Mastery</span>
-              <Flame size={14} className="text-amber-500" />
+          {/* Card 3: Focus Hours */}
+          <div className="uxcel-card p-2.5 sm:p-4 space-y-1.5 sm:space-y-2">
+            <div className="flex items-center justify-between text-[11px] sm:text-xs text-muted-foreground font-medium">
+              <span>Focus Room</span>
+              <Clock size={14} className="text-primary shrink-0" />
             </div>
-            <div className="text-2xl font-black text-foreground flex items-center gap-2">
-              <span>{progression.currentStreak} Days</span>
-              <span className="text-xs font-mono font-medium px-2 py-0.5 rounded-md bg-amber-500/10 text-amber-600 dark:text-amber-400">
-                {progression.xp} XP
+            <div className="text-lg sm:text-2xl font-extrabold text-foreground tabular-nums">
+              {totalFocusHours} <span className="text-[11px] sm:text-xs font-normal text-muted-foreground">hrs</span>
+            </div>
+            <div className="text-[11px] sm:text-xs text-muted-foreground flex items-center gap-1 tabular-nums">
+              <Zap size={12} className="text-amber-500 shrink-0" />
+              <span className="truncate">{studySessions.length} sessions</span>
+            </div>
+          </div>
+
+          {/* Card 4: Daily Streak & XP */}
+          <div className="uxcel-card p-2.5 sm:p-4 space-y-1.5 sm:space-y-2">
+            <div className="flex items-center justify-between text-[11px] sm:text-xs text-muted-foreground font-medium">
+              <span>Streak &amp; Mastery</span>
+              <Flame size={14} className="text-amber-500 shrink-0" />
+            </div>
+            <div className="text-lg sm:text-2xl font-extrabold text-foreground flex items-baseline gap-1.5 sm:gap-2 tabular-nums flex-wrap">
+              <span>{progression.currentStreak}d</span>
+              <span className="text-[11px] sm:text-xs font-bold text-amber-600 dark:text-amber-400">
+                · {progression.xp} XP
               </span>
             </div>
-            <div className="text-[11px] text-muted-foreground flex items-center gap-1.5">
-              <Award size={11} className="text-primary shrink-0" />
-              <span>Level {progression.level} · Rank {progression.rankTitle || getAcademicRankTitle(progression.level)}</span>
+            <div className="text-[11px] sm:text-xs text-muted-foreground flex items-center gap-1 tabular-nums">
+              <Award size={12} className="text-primary shrink-0" />
+              <span className="truncate">Lvl {progression.level} · {progression.rankTitle || getAcademicRankTitle(progression.level)}</span>
             </div>
           </div>
         </div>
 
         {/* Saved Study Plans History Bar */}
-        <div className="rounded-2xl border border-border bg-card p-4 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="uxcel-card p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3">
           <div className="flex items-center gap-3 min-w-0">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-sky-500/12 border border-sky-500/25 text-sky-400 shrink-0">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10 border border-primary/20 text-primary shrink-0">
               <History size={16} />
             </div>
             <div className="min-w-0">
               <div className="text-xs font-bold text-foreground flex items-center gap-2">
                 <span>Saved Study Plans History</span>
-                <span className="rounded bg-muted px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground">
-                  {plans.length} saved
+                <span className="text-xs font-semibold text-primary tabular-nums">
+                  · {plans.length} saved
                 </span>
               </div>
-              <p className="text-[11px] text-muted-foreground truncate">
+              <p className="text-xs text-muted-foreground truncate">
                 {userPlan
                   ? `Active: ${userPlan.name || 'Primary Recovery Plan'} · ${userPlan.days?.length || userPlan.planDuration || 7}-Day`
                   : 'No active study plan yet'}
@@ -803,7 +842,7 @@ export function Account() {
             </Button>
             <Link
               href="/onboarding?reset=true"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-primary px-3 py-1.5 text-xs font-semibold text-primary-foreground hover:bg-primary/90 transition"
+              className="uxcel-cta inline-flex items-center gap-1.5 rounded-xl bg-primary px-3.5 py-1.5 text-xs font-semibold text-primary-foreground hover:bg-primary/90 transition"
             >
               <Plus size={13} />
               <span>New Plan</span>
@@ -813,47 +852,47 @@ export function Account() {
       </div>
 
       {/* SECTION D: QUICK ACTION LAUNCHPAD */}
-      <div className="rounded-2xl border border-border bg-card p-5 shadow-xs space-y-3">
-        <h2 className="text-xs font-mono uppercase tracking-wider text-muted-foreground font-semibold flex items-center gap-1.5">
+      <div className="uxcel-card p-3.5 sm:p-5 space-y-3">
+        <h2 className="text-xs font-bold text-muted-foreground flex items-center gap-1.5">
           <Compass size={14} className="text-primary" />
           <span>Quick Workspace Shortcuts</span>
         </h2>
 
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-2.5">
           <Link
             href="/dashboard"
-            className="flex flex-col items-center justify-center p-3 rounded-xl border border-border bg-muted/20 hover:bg-muted hover:border-primary/40 transition text-center group cursor-pointer"
+            className="uxcel-choice flex flex-col items-center justify-center p-2.5 sm:p-3.5 rounded-xl border border-border bg-muted/20 text-center group cursor-pointer"
           >
-            <Target size={18} className="text-primary mb-1 group-hover:scale-110 transition-transform" />
+            <Target size={18} className="text-primary mb-1 sm:mb-1.5 group-hover:scale-110 transition-transform" />
             <span className="text-xs font-bold text-foreground">Backlog Plan</span>
-            <span className="text-[10px] text-muted-foreground">Manage units</span>
+            <span className="text-[11px] sm:text-xs text-muted-foreground">Manage units</span>
           </Link>
 
           <Link
             href="/study"
-            className="flex flex-col items-center justify-center p-3 rounded-xl border border-border bg-muted/20 hover:bg-muted hover:border-primary/40 transition text-center group cursor-pointer"
+            className="uxcel-choice flex flex-col items-center justify-center p-2.5 sm:p-3.5 rounded-xl border border-border bg-muted/20 text-center group cursor-pointer"
           >
-            <Clock size={18} className="text-indigo-500 mb-1 group-hover:scale-110 transition-transform" />
+            <Clock size={18} className="text-primary mb-1 sm:mb-1.5 group-hover:scale-110 transition-transform" />
             <span className="text-xs font-bold text-foreground">Focus Room</span>
-            <span className="text-[10px] text-muted-foreground">Deep timer</span>
+            <span className="text-[11px] sm:text-xs text-muted-foreground">Deep timer</span>
           </Link>
 
           <Link
             href="/roadmap"
-            className="flex flex-col items-center justify-center p-3 rounded-xl border border-border bg-muted/20 hover:bg-muted hover:border-primary/40 transition text-center group cursor-pointer"
+            className="uxcel-choice flex flex-col items-center justify-center p-2.5 sm:p-3.5 rounded-xl border border-border bg-muted/20 text-center group cursor-pointer"
           >
-            <Calendar size={18} className="text-emerald-500 mb-1 group-hover:scale-110 transition-transform" />
+            <Calendar size={18} className="text-emerald-500 mb-1 sm:mb-1.5 group-hover:scale-110 transition-transform" />
             <span className="text-xs font-bold text-foreground">Recovery Route</span>
-            <span className="text-[10px] text-muted-foreground">Daily schedule</span>
+            <span className="text-[11px] sm:text-xs text-muted-foreground">Daily schedule</span>
           </Link>
 
           <Link
             href="/curriculum"
-            className="flex flex-col items-center justify-center p-3 rounded-xl border border-border bg-muted/20 hover:bg-muted hover:border-primary/40 transition text-center group cursor-pointer"
+            className="uxcel-choice flex flex-col items-center justify-center p-2.5 sm:p-3.5 rounded-xl border border-border bg-muted/20 text-center group cursor-pointer"
           >
-            <GraduationCap size={18} className="text-sky-500 mb-1 group-hover:scale-110 transition-transform" />
+            <GraduationCap size={18} className="text-sky-500 mb-1 sm:mb-1.5 group-hover:scale-110 transition-transform" />
             <span className="text-xs font-bold text-foreground">Curriculum</span>
-            <span className="text-[10px] text-muted-foreground">NCERT index</span>
+            <span className="text-[11px] sm:text-xs text-muted-foreground">NCERT index</span>
           </Link>
         </div>
 
@@ -863,13 +902,13 @@ export function Account() {
             <div className="text-xs font-bold text-foreground flex items-center gap-2">
               <span>Interactive Workspace Walkthrough</span>
               <span
-                className="rounded bg-muted px-1.5 py-0.5 font-mono text-[10px] capitalize text-muted-foreground"
+                className="text-xs font-semibold capitalize text-primary"
                 data-testid="text-tutorial-status"
               >
-                {tutorialStatus}
+                · {tutorialStatus}
               </span>
             </div>
-            <p className="text-[11px] text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               Replay the guided Bax tour across Dashboard, Recovery Route, Learn &amp; Test, Revision, and Ask Bax.
             </p>
           </div>
@@ -878,7 +917,7 @@ export function Account() {
             variant="outline"
             size="sm"
             onClick={() => restartTutorial(true)}
-            className="gap-1.5 rounded-xl text-xs font-semibold cursor-pointer shrink-0"
+            className="gap-1.5 rounded-xl text-xs font-semibold cursor-pointer shrink-0 self-start sm:self-auto"
             data-testid="button-restart-tutorial"
           >
             <RefreshCw size={13} />
@@ -888,7 +927,7 @@ export function Account() {
       </div>
 
       {/* SECTION E: CLOUD DATABASE & ACCOUNT SECURITY */}
-      <div className="rounded-2xl border border-border bg-card p-5 shadow-xs space-y-4">
+      <div className="uxcel-card p-3.5 sm:p-5 space-y-3 sm:space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-border/70 pb-3">
           <div>
             <h3 className="text-sm font-bold text-foreground flex items-center gap-1.5">

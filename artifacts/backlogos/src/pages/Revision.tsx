@@ -132,33 +132,33 @@ export function Revision() {
       : completedSchedules;
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8 space-y-6 animate-page-enter">
+    <div className="mx-auto max-w-6xl px-3 py-3.5 sm:px-6 sm:py-8 space-y-4 sm:space-y-6 animate-page-enter">
       {/* Header */}
-      <section className="rounded-xl border border-border bg-card p-5 sm:p-6 space-y-4">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-border pb-4">
+      <section className="uxcel-card p-3.5 sm:p-6 space-y-3 sm:space-y-4">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-4 border-b border-border pb-3 sm:pb-4">
           <div className="space-y-1">
-            <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 block">
+            <span className="text-xs font-semibold text-primary block">
               Retention Engine · Spaced Repetition ({INITIAL_REVIEW_INTERVALS_DAYS.join(', ')} Days)
             </span>
-            <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
+            <h1 className="text-[clamp(1.25rem,5vw,1.875rem)] font-extrabold tracking-tight text-foreground">
               Spaced Revision &amp; Memory Health
             </h1>
-            <p className="text-xs sm:text-sm text-muted-foreground max-w-2xl">
+            <p className="text-xs sm:text-sm text-muted-foreground max-w-2xl line-clamp-2 sm:line-clamp-none">
               Review intervals adapt automatically based on verified recall performance while permanently preserving historical chapter mastery records.
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 font-mono text-xs shrink-0">
+          <div className="flex flex-wrap items-center gap-2 text-xs shrink-0">
             <Link
               href="/study"
-              className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white px-3.5 py-2 font-bold transition whitespace-nowrap"
+              className="uxcel-cta inline-flex items-center gap-1.5 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground px-3.5 py-2 font-semibold transition whitespace-nowrap"
             >
               <Sparkles size={13} />
               <span>Open Learn &amp; Test</span>
             </Link>
             <Link
               href="/analytics"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-background hover:bg-muted px-3 py-2 font-semibold text-foreground transition whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-background hover:bg-muted px-3 py-2 font-semibold text-foreground transition whitespace-nowrap"
             >
               <span>View Analytics</span>
               <ArrowRight size={13} />
@@ -167,51 +167,51 @@ export function Revision() {
         </div>
 
         {/* Summary Metrics Strip */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 text-xs font-mono tabular-nums">
-          <div className="rounded-lg border border-border bg-background p-3">
-            <span className="text-[10px] uppercase tracking-wider text-muted-foreground block">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3 text-xs font-mono tabular-nums">
+          <div className="rounded-lg border border-border bg-background p-2.5 sm:p-3">
+            <span className="text-[10px] uppercase tracking-wider text-muted-foreground block truncate">
               Retention Health
             </span>
-            <span className="mt-1 block text-2xl font-bold text-foreground">
+            <span className="mt-0.5 sm:mt-1 block text-lg sm:text-2xl font-bold text-foreground">
               {analytics.hasRetentionData ? `${analytics.retentionHealthPercent}%` : 'No data yet'}
             </span>
-            <span className="text-[10px] text-muted-foreground">
+            <span className="text-[10px] text-muted-foreground truncate block">
               Computed from review_schedule
             </span>
           </div>
 
-          <div className="rounded-lg border border-amber-500/30 bg-amber-500/5 p-3">
-            <span className="text-[10px] uppercase tracking-wider text-amber-700 dark:text-amber-300 font-semibold block">
+          <div className="rounded-lg border border-amber-500/30 bg-amber-500/5 p-2.5 sm:p-3">
+            <span className="text-[10px] uppercase tracking-wider text-amber-700 dark:text-amber-300 font-semibold block truncate">
               Due / Overdue Today
             </span>
-            <span className="mt-1 block text-2xl font-bold text-foreground">
+            <span className="mt-0.5 sm:mt-1 block text-lg sm:text-2xl font-bold text-foreground">
               {dueSchedules.length}
             </span>
-            <span className="text-[10px] text-muted-foreground">
+            <span className="text-[10px] text-muted-foreground truncate block">
               {analytics.overdueRevisionsCount} overdue
             </span>
           </div>
 
-          <div className="rounded-lg border border-border bg-background p-3">
-            <span className="text-[10px] uppercase tracking-wider text-muted-foreground block">
+          <div className="rounded-lg border border-border bg-background p-2.5 sm:p-3">
+            <span className="text-[10px] uppercase tracking-wider text-muted-foreground block truncate">
               Upcoming Reviews
             </span>
-            <span className="mt-1 block text-2xl font-bold text-foreground">
+            <span className="mt-0.5 sm:mt-1 block text-lg sm:text-2xl font-bold text-foreground">
               {upcomingSchedules.length}
             </span>
-            <span className="text-[10px] text-muted-foreground">
+            <span className="text-[10px] text-muted-foreground truncate block">
               Scheduled ahead
             </span>
           </div>
 
-          <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/5 p-3">
-            <span className="text-[10px] uppercase tracking-wider text-emerald-700 dark:text-emerald-300 font-semibold block">
+          <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/5 p-2.5 sm:p-3">
+            <span className="text-[10px] uppercase tracking-wider text-emerald-700 dark:text-emerald-300 font-semibold block truncate">
               Completed Cycles
             </span>
-            <span className="mt-1 block text-2xl font-bold text-foreground">
+            <span className="mt-0.5 sm:mt-1 block text-lg sm:text-2xl font-bold text-foreground">
               {completedSchedules.length}
             </span>
-            <span className="text-[10px] text-muted-foreground">
+            <span className="text-[10px] text-muted-foreground truncate block">
               Historical mastery preserved
             </span>
           </div>
@@ -279,7 +279,7 @@ export function Revision() {
       )}
 
       {/* Navigation Tabs */}
-      <div className="flex flex-wrap items-center gap-1.5 font-mono text-xs">
+      <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 text-xs">
         {(
           [
             { id: 'due', label: `Due & Overdue (${dueSchedules.length})` },
@@ -292,9 +292,9 @@ export function Revision() {
             key={t.id}
             type="button"
             onClick={() => setTab(t.id)}
-            className={`rounded-lg border px-3 py-1.5 font-semibold transition cursor-pointer whitespace-nowrap ${
+            className={`rounded-xl border px-2.5 sm:px-3.5 py-1.5 font-semibold transition cursor-pointer whitespace-nowrap shrink-0 ${
               tab === t.id
-                ? 'border-indigo-500 bg-indigo-600 text-white'
+                ? 'border-primary bg-primary text-primary-foreground shadow-xs'
                 : 'border-border bg-card text-muted-foreground hover:text-foreground'
             }`}
           >
@@ -305,7 +305,7 @@ export function Revision() {
 
       {/* Revision Schedule List or History Log */}
       {tab === 'history' ? (
-        <section className="rounded-xl border border-border bg-card divide-y divide-border">
+        <section className="uxcel-card divide-y divide-border">
           {masteryHistoryList.length === 0 ? (
             <div className="py-10 px-4 text-center text-xs font-mono text-muted-foreground">
               No mastery or revision audit events recorded yet. Complete objectives, assessments, or spaced reviews to build an immutable log.
@@ -316,7 +316,7 @@ export function Revision() {
               return (
                 <div
                   key={ev.id}
-                  className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs"
+                  className="p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs"
                 >
                   <div className="space-y-1 min-w-0">
                     <div className="flex flex-wrap items-center gap-2 font-mono text-[11px]">
@@ -346,10 +346,10 @@ export function Revision() {
           )}
         </section>
       ) : (
-        <section className="rounded-xl border border-border bg-card divide-y divide-border">
+        <section className="uxcel-card divide-y divide-border">
           {visibleList.length === 0 ? (
-            <div className="py-10 px-4 text-center space-y-2 text-xs font-mono text-muted-foreground">
-              <p className="font-semibold text-foreground">
+            <div className="py-10 px-4 text-center space-y-2 text-xs text-muted-foreground">
+              <p className="font-semibold text-foreground text-sm">
                 {tab === 'due'
                   ? 'No spaced revisions due today.'
                   : tab === 'upcoming'
@@ -364,11 +364,11 @@ export function Revision() {
             visibleList.map((sched) => (
               <div
                 key={sched.id}
-                className="p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4 hover:bg-muted/15 transition"
+                className="p-3 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-4 hover:bg-muted/15 transition"
                 data-testid={`revision-row-${sched.id}`}
               >
                 <div className="space-y-1.5 min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-2 text-[11px] font-mono">
+                  <div className="flex flex-wrap items-center gap-2 text-xs">
                     <span className="font-bold text-foreground">{sched.subjectName}</span>
                     <span className="text-muted-foreground">·</span>
                     <span className="tabular-nums text-muted-foreground">
@@ -376,14 +376,14 @@ export function Revision() {
                     </span>
                     <span className="text-muted-foreground">·</span>
                     <span
-                      className={`inline-flex items-center rounded border px-2 py-0.5 text-[10px] font-bold ${
+                      className={`font-semibold tabular-nums ${
                         sched.liveStatus === 'OVERDUE'
-                          ? 'border-rose-500/40 bg-rose-500/10 text-rose-700 dark:text-rose-300'
+                          ? 'text-rose-600 dark:text-rose-400'
                           : sched.liveStatus === 'DUE'
-                          ? 'border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-300'
+                          ? 'text-amber-600 dark:text-amber-400'
                           : sched.liveStatus === 'COMPLETED'
-                          ? 'border-emerald-500/35 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
-                          : 'border-border bg-muted/30 text-muted-foreground'
+                          ? 'text-emerald-600 dark:text-emerald-400'
+                          : 'text-muted-foreground'
                       }`}
                     >
                       {sched.liveStatus === 'OVERDUE'
@@ -400,7 +400,7 @@ export function Revision() {
                     {sched.chapterTitle}
                   </h3>
 
-                  <div className="text-[11px] font-mono text-muted-foreground flex flex-wrap gap-3 tabular-nums">
+                  <div className="text-xs text-muted-foreground flex flex-wrap gap-3 tabular-nums">
                     <span>Health: {sched.retentionHealthScore}%</span>
                     {sched.mastery && (
                       <>
@@ -418,11 +418,11 @@ export function Revision() {
                 </div>
 
                 {sched.liveStatus !== 'COMPLETED' && (
-                  <div className="flex flex-wrap items-center gap-2 font-mono text-xs shrink-0">
+                  <div className="flex flex-wrap items-center gap-2 text-xs shrink-0">
                     <button
                       type="button"
                       onClick={() => setActiveQuizSchedule(sched)}
-                      className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 px-3 py-1.5 font-bold text-white transition cursor-pointer whitespace-nowrap"
+                      className="uxcel-cta inline-flex items-center gap-1.5 rounded-xl bg-primary hover:bg-primary/90 px-3.5 py-1.5 font-semibold text-primary-foreground transition cursor-pointer whitespace-nowrap"
                       data-testid={`button-revision-quiz-${sched.id}`}
                     >
                       <Sparkles size={12} />

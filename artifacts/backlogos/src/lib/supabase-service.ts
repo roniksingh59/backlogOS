@@ -87,6 +87,7 @@ export interface WorkspaceStatePayload {
   deletedPlanIds?: string[];
   verifiedTasks?: string[];
   clearedSubtopics?: Record<string, string[]>;
+  totalLoggedInSeconds?: number;
   baxTutorial?: {
     status: 'pending' | 'completed' | 'skipped';
     version: number;
@@ -661,6 +662,18 @@ export async function saveWorkspaceStateDirect(
       incomingProg.xp < existingProg.xp
     ) {
       merged.progression = existingProg;
+    }
+
+    const existingLoggedSecs =
+      typeof existing?.totalLoggedInSeconds === 'number' && Number.isFinite(existing.totalLoggedInSeconds)
+        ? Math.max(0, Math.floor(existing.totalLoggedInSeconds))
+        : 0;
+    const incomingLoggedSecs =
+      typeof partialState.totalLoggedInSeconds === 'number' && Number.isFinite(partialState.totalLoggedInSeconds)
+        ? Math.max(0, Math.floor(partialState.totalLoggedInSeconds))
+        : 0;
+    if (existingLoggedSecs > 0 || incomingLoggedSecs > 0) {
+      merged.totalLoggedInSeconds = Math.max(existingLoggedSecs, incomingLoggedSecs);
     }
 
     if (existingRow) {

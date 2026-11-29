@@ -486,9 +486,9 @@ export function MindMapModal({
                 </span>
                 {[
                   { id: 'all', label: `All (${rawSubtopics.length})` },
-                  { id: 'highYield', label: `🔥 High-Yield (${rawSubtopics.filter((s) => s.highYield).length})` },
-                  { id: 'formulas', label: `📐 Formulas (${rawSubtopics.filter((s) => s.keyFormula).length})` },
-                  { id: 'traps', label: `⚠️ Exam Traps (${rawSubtopics.filter((s) => s.trapNote).length})` },
+                  { id: 'highYield', label: `High-Yield (${rawSubtopics.filter((s) => s.highYield).length})` },
+                  { id: 'formulas', label: `Formulas (${rawSubtopics.filter((s) => s.keyFormula).length})` },
+                  { id: 'traps', label: `Exam Traps (${rawSubtopics.filter((s) => s.trapNote).length})` },
                 ].map((pill) => (
                   <button
                     key={pill.id}
@@ -528,7 +528,7 @@ export function MindMapModal({
                     {rawSubtopics.filter((s) => s.keyFormula).length} Core Formulas
                   </span>
                   <span className="rounded bg-amber-500/10 text-amber-600 dark:text-amber-400 px-2 py-0.5 font-bold">
-                    🔥 {rawSubtopics.filter((s) => s.highYield).length} High-Yield Branches
+                    {rawSubtopics.filter((s) => s.highYield).length} High-Yield Branches
                   </span>
                 </div>
               </div>
